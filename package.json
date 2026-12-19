@@ -1,0 +1,36 @@
+{
+  "name": "@lifeforge/melvinchia3636--postcards",
+  "displayName": "Postcards",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/melvinchia3636/lifeforge-module-postcards.git"
+  },
+  "version": "0.0.1",
+  "type": "module",
+  "author": "Melvin Chia <melvinchia623600@gmail.com>",
+  "description": "A gallery of the postcards you've collected.",
+  "scripts": {
+    "typecheck": "pnpm run typecheck:client && pnpm run typecheck:server",
+    "typecheck:client": "cd client && tsc",
+    "typecheck:server": "cd server && tsc",
+    "build": "pnpm run build:client && pnpm run build:server",
+    "build:client": "cd client && vite build",
+    "build:server": "cd server && vite build"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "lifeforge": {
+    "icon": "tabler:mail",
+    "category": "Collectibles"
+  },
+  "peerDependencies": {
+    "@lifeforge/api": "workspace:*",
+    "@lifeforge/configs": "workspace:*",
+    "@lifeforge/drizzle": "workspace:*",
+    "@lifeforge/federation": "workspace:*",
+    "@lifeforge/file-storage": "workspace:*",
+    "@lifeforge/localization": "workspace:*",
+    "@lifeforge/server-utils": "workspace:*",
+    "@lifeforge/ui": "workspace:*"
+  }
+}

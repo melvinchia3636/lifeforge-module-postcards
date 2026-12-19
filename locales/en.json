@@ -1,0 +1,76 @@
+{
+  "title": "Postcards",
+  "description": "A gallery of the postcards you've collected.",
+  "actions": {
+    "new": "New Postcard",
+    "edit": "Edit Postcard",
+    "delete": "Delete Postcard"
+  },
+  "modals": {
+    "postcard": {
+      "create": "Add Postcard",
+      "update": "Edit Postcard",
+      "view": "Postcard Details"
+    }
+  },
+  "inputs": {
+    "frontImage": "Front Image",
+    "backImage": "Back Image",
+    "size": "Size",
+    "material": "Material",
+    "location": "Location",
+    "acquiredDate": "Date Acquired"
+  },
+  "sizes": {
+    "5": "5\"",
+    "6": "6\"",
+    "7": "7\""
+  },
+  "materials": {
+    "paper": "Paper",
+    "metal": "Metal",
+    "wood": "Wood"
+  },
+  "sides": {
+    "front": "Front",
+    "back": "Back"
+  },
+  "details": {
+    "size": "Size",
+    "material": "Material",
+    "location": "Location",
+    "acquiredDate": "Date Acquired",
+    "frontAlt": "Front of postcard from {{location}}",
+    "backAlt": "Back of postcard from {{location}}"
+  },
+  "confirm": {
+    "deleteTitle": "Delete Postcard",
+    "deleteDescription": "This postcard and both of its images will be permanently deleted. This action cannot be undone."
+  },
+  "sidebar": {
+    "all": "All Postcards",
+    "size": "Size",
+    "material": "Material",
+    "open": "Open filters"
+  },
+  "headers": {
+    "all": "All Postcards",
+    "filtered": "Filtered Postcards"
+  },
+  "empty": {
+    "postcards": {
+      "title": "No Postcards Yet",
+      "description": "Start your collection by adding your first postcard."
+    },
+    "filtered": {
+      "title": "No Matching Postcards",
+      "description": "Try changing or clearing your filters."
+    }
+  },
+  "validation": {
+    "frontImageRequired": "Front image is required",
+    "backImageRequired": "Back image is required",
+    "locationRequired": "Location is required",
+    "acquiredDateRequired": "Date acquired is required"
+  }
+}

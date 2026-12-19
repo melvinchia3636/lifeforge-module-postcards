@@ -1,0 +1,76 @@
+{
+  "title": "明信片",
+  "description": "收藏明信片，记录它们背后的故事。",
+  "actions": {
+    "new": "新建明信片",
+    "edit": "编辑明信片",
+    "delete": "删除明信片"
+  },
+  "modals": {
+    "postcard": {
+      "create": "添加明信片",
+      "update": "编辑明信片",
+      "view": "明信片详情"
+    }
+  },
+  "inputs": {
+    "frontImage": "正面图片",
+    "backImage": "背面图片",
+    "size": "尺寸",
+    "material": "材质",
+    "location": "地点",
+    "acquiredDate": "获取日期"
+  },
+  "sizes": {
+    "5": "5\"",
+    "6": "6\"",
+    "7": "7\""
+  },
+  "materials": {
+    "paper": "纸质",
+    "metal": "金属",
+    "wood": "木质"
+  },
+  "sides": {
+    "front": "正面",
+    "back": "背面"
+  },
+  "details": {
+    "size": "尺寸",
+    "material": "材质",
+    "location": "地点",
+    "acquiredDate": "获取日期",
+    "frontAlt": "来自{{location}}的明信片正面",
+    "backAlt": "来自{{location}}的明信片背面"
+  },
+  "confirm": {
+    "deleteTitle": "删除明信片",
+    "deleteDescription": "这张明信片及其正反面图片将被永久删除，此操作无法撤销。"
+  },
+  "sidebar": {
+    "all": "全部明信片",
+    "size": "尺寸",
+    "material": "材质",
+    "open": "打开筛选"
+  },
+  "headers": {
+    "all": "全部明信片",
+    "filtered": "筛选结果"
+  },
+  "empty": {
+    "postcards": {
+      "title": "还没有明信片",
+      "description": "添加第一张明信片，开始你的收藏。"
+    },
+    "filtered": {
+      "title": "没有匹配的明信片",
+      "description": "请尝试调整或清除筛选条件。"
+    }
+  },
+  "validation": {
+    "frontImageRequired": "请上传正面图片",
+    "backImageRequired": "请上传背面图片",
+    "locationRequired": "请选择地点",
+    "acquiredDateRequired": "请选择获取日期"
+  }
+}

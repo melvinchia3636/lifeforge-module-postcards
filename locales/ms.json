@@ -1,0 +1,76 @@
+{
+  "title": "Poskad",
+  "description": "Galeri poskad yang anda kumpulkan.",
+  "actions": {
+    "new": "Poskad Baharu",
+    "edit": "Sunting Poskad",
+    "delete": "Padam Poskad"
+  },
+  "modals": {
+    "postcard": {
+      "create": "Tambah Poskad",
+      "update": "Sunting Poskad",
+      "view": "Butiran Poskad"
+    }
+  },
+  "inputs": {
+    "frontImage": "Gambar Depan",
+    "backImage": "Gambar Belakang",
+    "size": "Saiz",
+    "material": "Bahan",
+    "location": "Lokasi",
+    "acquiredDate": "Tarikh Diperoleh"
+  },
+  "sizes": {
+    "5": "5\"",
+    "6": "6\"",
+    "7": "7\""
+  },
+  "materials": {
+    "paper": "Kertas",
+    "metal": "Logam",
+    "wood": "Kayu"
+  },
+  "sides": {
+    "front": "Depan",
+    "back": "Belakang"
+  },
+  "details": {
+    "size": "Saiz",
+    "material": "Bahan",
+    "location": "Lokasi",
+    "acquiredDate": "Tarikh Diperoleh",
+    "frontAlt": "Bahagian depan poskad dari {{location}}",
+    "backAlt": "Bahagian belakang poskad dari {{location}}"
+  },
+  "confirm": {
+    "deleteTitle": "Padam Poskad",
+    "deleteDescription": "Poskad ini dan kedua-dua gambarnya akan dipadam secara kekal. Tindakan ini tidak boleh dibatalkan."
+  },
+  "sidebar": {
+    "all": "Semua Poskad",
+    "size": "Saiz",
+    "material": "Bahan",
+    "open": "Buka penapis"
+  },
+  "headers": {
+    "all": "Semua Poskad",
+    "filtered": "Poskad Ditapis"
+  },
+  "empty": {
+    "postcards": {
+      "title": "Belum Ada Poskad",
+      "description": "Mulakan koleksi anda dengan menambah poskad pertama anda."
+    },
+    "filtered": {
+      "title": "Tiada Poskad Sepadan",
+      "description": "Cuba tukar atau kosongkan penapis anda."
+    }
+  },
+  "validation": {
+    "frontImageRequired": "Gambar depan diperlukan",
+    "backImageRequired": "Gambar belakang diperlukan",
+    "locationRequired": "Lokasi diperlukan",
+    "acquiredDateRequired": "Tarikh diperoleh diperlukan"
+  }
+}
