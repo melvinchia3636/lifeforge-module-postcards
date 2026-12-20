@@ -1,17 +1,38 @@
 {
   "title": "Postcards",
   "description": "A gallery of the postcards you've collected.",
+  "none": "None",
   "actions": {
     "new": "New Postcard",
     "edit": "Edit Postcard",
-    "delete": "Delete Postcard"
+    "delete": "Delete Postcard",
+    "ingestToken": "Ingest Token"
+  },
+  "buttons": {
+    "generateToken": "Generate Token",
+    "rotateToken": "Rotate Token"
   },
   "modals": {
     "postcard": {
       "create": "Add Postcard",
       "update": "Edit Postcard",
       "view": "Postcard Details"
+    },
+    "ingestToken": {
+      "title": "Ingest Token",
+      "description": "Use this token with POST /postcards/entries/ingest to create postcards from other apps or scripts. Send the token, postcard details, and both images as multipart form data. Optional price and three-letter currency code fields are also accepted. The raw token is shown only once, right after it is generated.",
+      "masked": "Current token ends with ••••{{last4}}.",
+      "revealWarning": "Copy this token now - you won't be able to see it again.",
+      "copied": "Token copied to clipboard.",
+      "copy": "Copy token",
+      "rotateConfirm": {
+        "title": "Rotate Ingest Token?",
+        "description": "Generating a new token immediately invalidates the current one. Any app still using the old token will no longer be able to create postcards."
+      }
     }
+  },
+  "items": {
+    "postcard": "Postcard"
   },
   "inputs": {
     "frontImage": "Front Image",
@@ -19,7 +40,9 @@
     "size": "Size",
     "material": "Material",
     "location": "Location",
-    "acquiredDate": "Date Acquired"
+    "acquiredDate": "Date Acquired",
+    "price": "Price",
+    "currency": "Currency"
   },
   "sizes": {
     "5": "5\"",
@@ -40,10 +63,11 @@
     "material": "Material",
     "location": "Location",
     "acquiredDate": "Date Acquired",
+    "price": "Price",
     "frontAlt": "Front of postcard from {{location}}",
     "backAlt": "Back of postcard from {{location}}"
   },
-  "confirm": {
+  "deleteConfirm": {
     "deleteTitle": "Delete Postcard",
     "deleteDescription": "This postcard and both of its images will be permanently deleted. This action cannot be undone."
   },
@@ -65,12 +89,18 @@
     "filtered": {
       "title": "No Matching Postcards",
       "description": "Try changing or clearing your filters."
+    },
+    "token": {
+      "title": "No Ingest Token",
+      "description": "Generate a token to start creating postcards from other apps."
     }
   },
   "validation": {
     "frontImageRequired": "Front image is required",
     "backImageRequired": "Back image is required",
     "locationRequired": "Location is required",
-    "acquiredDateRequired": "Date acquired is required"
+    "acquiredDateRequired": "Date acquired is required",
+    "priceInvalid": "Price must be a non-negative number",
+    "currencyInvalid": "Currency must be a valid three-letter code"
   }
 }

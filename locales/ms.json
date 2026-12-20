@@ -1,17 +1,38 @@
 {
   "title": "Poskad",
   "description": "Galeri poskad yang anda kumpulkan.",
+  "none": "Tiada",
   "actions": {
     "new": "Poskad Baharu",
     "edit": "Sunting Poskad",
-    "delete": "Padam Poskad"
+    "delete": "Padam Poskad",
+    "ingestToken": "Token Masukan"
+  },
+  "buttons": {
+    "generateToken": "Jana Token",
+    "rotateToken": "Putar Token"
   },
   "modals": {
     "postcard": {
       "create": "Tambah Poskad",
       "update": "Sunting Poskad",
       "view": "Butiran Poskad"
+    },
+    "ingestToken": {
+      "title": "Token Masukan",
+      "description": "Gunakan token ini dengan POST /postcards/entries/ingest untuk mencipta poskad daripada aplikasi atau skrip lain. Hantar token, butiran poskad dan kedua-dua gambar sebagai data borang multipart. Medan harga dan kod mata wang tiga huruf pilihan juga diterima. Token mentah dipaparkan sekali sahaja, sejurus selepas dijana.",
+      "masked": "Token semasa berakhir dengan ••••{{last4}}.",
+      "revealWarning": "Salin token ini sekarang - anda tidak akan dapat melihatnya lagi.",
+      "copied": "Token disalin ke papan klip.",
+      "copy": "Salin token",
+      "rotateConfirm": {
+        "title": "Putar Token Masukan?",
+        "description": "Menjana token baharu akan terus membatalkan token semasa. Sebarang aplikasi yang masih menggunakan token lama tidak lagi dapat mencipta poskad."
+      }
     }
+  },
+  "items": {
+    "postcard": "Poskad"
   },
   "inputs": {
     "frontImage": "Gambar Depan",
@@ -19,7 +40,9 @@
     "size": "Saiz",
     "material": "Bahan",
     "location": "Lokasi",
-    "acquiredDate": "Tarikh Diperoleh"
+    "acquiredDate": "Tarikh Diperoleh",
+    "price": "Harga",
+    "currency": "Mata Wang"
   },
   "sizes": {
     "5": "5\"",
@@ -40,10 +63,11 @@
     "material": "Bahan",
     "location": "Lokasi",
     "acquiredDate": "Tarikh Diperoleh",
+    "price": "Harga",
     "frontAlt": "Bahagian depan poskad dari {{location}}",
     "backAlt": "Bahagian belakang poskad dari {{location}}"
   },
-  "confirm": {
+  "deleteConfirm": {
     "deleteTitle": "Padam Poskad",
     "deleteDescription": "Poskad ini dan kedua-dua gambarnya akan dipadam secara kekal. Tindakan ini tidak boleh dibatalkan."
   },
@@ -65,12 +89,18 @@
     "filtered": {
       "title": "Tiada Poskad Sepadan",
       "description": "Cuba tukar atau kosongkan penapis anda."
+    },
+    "token": {
+      "title": "Tiada Token Masukan",
+      "description": "Jana token untuk mula mencipta poskad daripada aplikasi lain."
     }
   },
   "validation": {
     "frontImageRequired": "Gambar depan diperlukan",
     "backImageRequired": "Gambar belakang diperlukan",
     "locationRequired": "Lokasi diperlukan",
-    "acquiredDateRequired": "Tarikh diperoleh diperlukan"
+    "acquiredDateRequired": "Tarikh diperoleh diperlukan",
+    "priceInvalid": "Harga mestilah nombor bukan negatif",
+    "currencyInvalid": "Mata wang mestilah kod tiga huruf yang sah"
   }
 }

@@ -1,17 +1,38 @@
 {
   "title": "明信片",
   "description": "收藏明信片，记录它们背后的故事。",
+  "none": "无",
   "actions": {
     "new": "新建明信片",
     "edit": "编辑明信片",
-    "delete": "删除明信片"
+    "delete": "删除明信片",
+    "ingestToken": "接入令牌"
+  },
+  "buttons": {
+    "generateToken": "生成令牌",
+    "rotateToken": "轮换令牌"
   },
   "modals": {
     "postcard": {
       "create": "添加明信片",
       "update": "编辑明信片",
       "view": "明信片详情"
+    },
+    "ingestToken": {
+      "title": "接入令牌",
+      "description": "使用此令牌通过 POST /postcards/entries/ingest 从其他应用或脚本创建明信片。以 multipart 表单数据发送令牌、明信片信息和正反面图片。也支持可选的价格和三位字母货币代码字段。原始令牌仅在生成后显示一次。",
+      "masked": "当前令牌以 ••••{{last4}} 结尾。",
+      "revealWarning": "请立即复制此令牌——之后将无法再次查看。",
+      "copied": "令牌已复制到剪贴板。",
+      "copy": "复制令牌",
+      "rotateConfirm": {
+        "title": "轮换接入令牌？",
+        "description": "生成新令牌会立即使当前令牌失效。仍在使用旧令牌的应用将无法继续创建明信片。"
+      }
     }
+  },
+  "items": {
+    "postcard": "明信片"
   },
   "inputs": {
     "frontImage": "正面图片",
@@ -19,7 +40,9 @@
     "size": "尺寸",
     "material": "材质",
     "location": "地点",
-    "acquiredDate": "获取日期"
+    "acquiredDate": "获取日期",
+    "price": "价格",
+    "currency": "货币"
   },
   "sizes": {
     "5": "5\"",
@@ -40,10 +63,11 @@
     "material": "材质",
     "location": "地点",
     "acquiredDate": "获取日期",
+    "price": "价格",
     "frontAlt": "来自{{location}}的明信片正面",
     "backAlt": "来自{{location}}的明信片背面"
   },
-  "confirm": {
+  "deleteConfirm": {
     "deleteTitle": "删除明信片",
     "deleteDescription": "这张明信片及其正反面图片将被永久删除，此操作无法撤销。"
   },
@@ -65,12 +89,18 @@
     "filtered": {
       "title": "没有匹配的明信片",
       "description": "请尝试调整或清除筛选条件。"
+    },
+    "token": {
+      "title": "没有接入令牌",
+      "description": "生成一个令牌，即可从其他应用创建明信片。"
     }
   },
   "validation": {
     "frontImageRequired": "请上传正面图片",
     "backImageRequired": "请上传背面图片",
     "locationRequired": "请选择地点",
-    "acquiredDateRequired": "请选择获取日期"
+    "acquiredDateRequired": "请选择获取日期",
+    "priceInvalid": "价格必须是非负数",
+    "currencyInvalid": "货币必须是有效的三位字母代码"
   }
 }

@@ -1,17 +1,38 @@
 {
   "title": "明信片",
   "description": "收藏明信片，記錄它們背後的故事。",
+  "none": "無",
   "actions": {
     "new": "新增明信片",
     "edit": "編輯明信片",
-    "delete": "刪除明信片"
+    "delete": "刪除明信片",
+    "ingestToken": "接入權杖"
+  },
+  "buttons": {
+    "generateToken": "產生權杖",
+    "rotateToken": "輪換權杖"
   },
   "modals": {
     "postcard": {
       "create": "加入明信片",
       "update": "編輯明信片",
       "view": "明信片詳情"
+    },
+    "ingestToken": {
+      "title": "接入權杖",
+      "description": "使用此權杖透過 POST /postcards/entries/ingest 從其他應用程式或指令碼建立明信片。以 multipart 表單資料傳送權杖、明信片資訊和正反面圖片。也支援可選的價格和三位字母貨幣代碼欄位。原始權杖僅在產生後顯示一次。",
+      "masked": "目前權杖以 ••••{{last4}} 結尾。",
+      "revealWarning": "請立即複製此權杖——之後將無法再次查看。",
+      "copied": "權杖已複製到剪貼簿。",
+      "copy": "複製權杖",
+      "rotateConfirm": {
+        "title": "輪換接入權杖？",
+        "description": "產生新權杖會立即讓目前權杖失效。仍在使用舊權杖的應用程式將無法繼續建立明信片。"
+      }
     }
+  },
+  "items": {
+    "postcard": "明信片"
   },
   "inputs": {
     "frontImage": "正面圖片",
@@ -19,7 +40,9 @@
     "size": "尺寸",
     "material": "材質",
     "location": "地點",
-    "acquiredDate": "取得日期"
+    "acquiredDate": "取得日期",
+    "price": "價格",
+    "currency": "貨幣"
   },
   "sizes": {
     "5": "5\"",
@@ -40,10 +63,11 @@
     "material": "材質",
     "location": "地點",
     "acquiredDate": "取得日期",
+    "price": "價格",
     "frontAlt": "來自{{location}}的明信片正面",
     "backAlt": "來自{{location}}的明信片背面"
   },
-  "confirm": {
+  "deleteConfirm": {
     "deleteTitle": "刪除明信片",
     "deleteDescription": "這張明信片及其正反面圖片將被永久刪除，此操作無法復原。"
   },
@@ -65,12 +89,18 @@
     "filtered": {
       "title": "沒有符合的明信片",
       "description": "請嘗試調整或清除篩選條件。"
+    },
+    "token": {
+      "title": "沒有接入權杖",
+      "description": "產生一個權杖，即可從其他應用程式建立明信片。"
     }
   },
   "validation": {
     "frontImageRequired": "請上傳正面圖片",
     "backImageRequired": "請上傳背面圖片",
     "locationRequired": "請選擇地點",
-    "acquiredDateRequired": "請選擇取得日期"
+    "acquiredDateRequired": "請選擇取得日期",
+    "priceInvalid": "價格必須是非負數",
+    "currencyInvalid": "貨幣必須是有效的三位字母代碼"
   }
 }

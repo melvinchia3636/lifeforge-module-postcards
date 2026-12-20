@@ -34,8 +34,8 @@ export function usePostcardActions(
 
   const handleDelete = () => {
     open(ConfirmationModal, {
-      title: t('confirm.deleteTitle'),
-      description: t('confirm.deleteDescription'),
+      title: t('deleteConfirm.deleteTitle'),
+      description: t('deleteConfirm.deleteDescription'),
       confirmationButton: 'delete',
       onConfirm: async () => {
         await deleteMutation.mutateAsync(undefined)
