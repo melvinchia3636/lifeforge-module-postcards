@@ -1,6 +1,8 @@
 import { useModuleTranslation } from '@lifeforge/localization'
 import {
+  Box,
   Button,
+  ContextMenu,
   Flex,
   SearchInput,
   TagsFilter,
@@ -16,6 +18,7 @@ import {
   POSTCARD_SIZES
 } from '@/constants'
 import { usePostcardFilter } from '@/hooks/usePostcardFilter'
+import { PostcardViewMode } from '@/views'
 
 function InnerHeader({ totalItemsCount }: { totalItemsCount: number }) {
   const { t } = useModuleTranslation()
@@ -89,13 +92,22 @@ function InnerHeader({ totalItemsCount }: { totalItemsCount: number }) {
             updateFilter('acquisition_method', value)
         }}
       />
-      <SearchInput
-        debounceMs={300}
-        mt="md"
-        searchTarget="postcard"
-        value={filter.q}
-        onChange={setSearchQuery}
-      />
+      <Flex align="center" gap="sm" mt="md" width="100%">
+        <Box flex="1" minWidth="0">
+          <SearchInput
+            debounceMs={300}
+            searchTarget="postcard"
+            value={filter.q}
+            onChange={setSearchQuery}
+          />
+        </Box>
+        <PostcardViewMode.Selector />
+        <Box display={{ base: 'block', md: 'none' }}>
+          <ContextMenu>
+            <PostcardViewMode.ContextMenuSelector />
+          </ContextMenu>
+        </Box>
+      </Flex>
     </>
   )
 }

@@ -124,5 +124,9 @@
     "currencyInvalid": "貨幣必須是有效的三位字母代碼",
     "priceRequired": "購買時必須填寫價格",
     "currencyRequired": "購買時必須選擇貨幣"
+  },
+  "viewModes": {
+    "grid": "網格",
+    "gallery": "畫廊"
   }
 }

@@ -53,6 +53,7 @@ export interface EndpointEntriesCreate_OutputCREATED {
   id: string;
   front_image: string;
   back_image: string;
+  aspect_ratio: number | null;
   size: "5" | "6" | "7";
   material: "paper" | "metal" | "wood";
   is_location: boolean;
@@ -131,6 +132,7 @@ export interface EndpointEntriesIngest_OutputCREATED {
   id: string;
   front_image: string;
   back_image: string;
+  aspect_ratio: number | null;
   size: "5" | "6" | "7";
   material: "paper" | "metal" | "wood";
   is_location: boolean;
@@ -180,6 +182,7 @@ export interface EndpointEntriesList_OutputOK {
     id: string;
     front_image: string;
     back_image: string;
+    aspect_ratio: number | null;
     size: "5" | "6" | "7";
     material: "paper" | "metal" | "wood";
     is_location: boolean;
@@ -286,6 +289,7 @@ export interface EndpointEntriesUpdate_OutputOK {
   id: string;
   front_image: string;
   back_image: string;
+  aspect_ratio: number | null;
   size: "5" | "6" | "7";
   material: "paper" | "metal" | "wood";
   is_location: boolean;

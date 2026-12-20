@@ -124,5 +124,9 @@
     "currencyInvalid": "货币必须是有效的三位字母代码",
     "priceRequired": "购买时必须填写价格",
     "currencyRequired": "购买时必须选择货币"
+  },
+  "viewModes": {
+    "grid": "网格",
+    "gallery": "画廊"
   }
 }

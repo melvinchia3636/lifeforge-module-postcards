@@ -17,7 +17,9 @@
     "build:client": "cd client && vite build",
     "build:server": "cd server && vite build"
   },
-  "dependencies": {},
+  "dependencies": {
+    "react-photo-album": "^3.6.0"
+  },
   "devDependencies": {},
   "lifeforge": {
     "icon": "tabler:mail",

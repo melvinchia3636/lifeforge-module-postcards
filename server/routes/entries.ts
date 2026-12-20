@@ -192,8 +192,26 @@ function validateImageMedia(value: ImageMedia, label: string): string | null {
   return null
 }
 
+function getAspectRatio(
+  thumbs: Array<{ size: string; width: number; height: number }>
+): number | null {
+  const thumb =
+    thumbs.find(item => item.size === THUMBNAIL_SIZE) ?? thumbs[0]
+
+  if (!thumb || thumb.width <= 0 || thumb.height <= 0) {
+    return null
+  }
+
+  return Number((thumb.width / thumb.height).toFixed(4))
+}
+
 type StoreImagesResult =
-  | { ok: true; frontKey: string; backKey: string }
+  | {
+      ok: true
+      frontKey: string
+      backKey: string
+      aspectRatio: number | null
+    }
   | { ok: false; message: string }
 
 async function storePostcardImages(
@@ -233,7 +251,12 @@ async function storePostcardImages(
     return { ok: false, message: 'Failed to save postcard images' }
   }
 
-  return { ok: true, frontKey: frontRef.key, backKey: backRef.key }
+  return {
+    ok: true,
+    frontKey: frontRef.key,
+    backKey: backRef.key,
+    aspectRatio: getAspectRatio(frontRef.thumbs)
+  }
 }
 
 export const list = forge
@@ -410,6 +433,7 @@ export const create = forge
         .values({
           front_image: savedImages.frontKey,
           back_image: savedImages.backKey,
+          aspect_ratio: savedImages.aspectRatio,
           size: body.size,
           material: body.material,
           is_location: body.is_location,
@@ -545,6 +569,7 @@ export const ingest = forge
         .values({
           front_image: savedImages.frontKey,
           back_image: savedImages.backKey,
+          aspect_ratio: savedImages.aspectRatio,
           size: body.size,
           material: body.material,
           is_location: isLocation,
@@ -634,6 +659,7 @@ export const update = forge
 
       let frontImage = current.front_image
       let backImage = current.back_image
+      let aspectRatio = current.aspect_ratio
 
       const newKeys: string[] = []
 
@@ -648,6 +674,7 @@ export const update = forge
         }
 
         frontImage = frontRef.key
+        aspectRatio = getAspectRatio(frontRef.thumbs)
         newKeys.push(frontRef.key)
       }
 
@@ -672,6 +699,7 @@ export const update = forge
         .set({
           front_image: frontImage,
           back_image: backImage,
+          aspect_ratio: aspectRatio,
           size: body.size,
           material: body.material,
           is_location: body.is_location,

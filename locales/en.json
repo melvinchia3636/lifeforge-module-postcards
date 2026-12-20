@@ -124,5 +124,9 @@
     "currencyInvalid": "Currency must be a valid three-letter code",
     "priceRequired": "Price is required when bought",
     "currencyRequired": "Currency is required when bought"
+  },
+  "viewModes": {
+    "grid": "Grid",
+    "gallery": "Gallery"
   }
 }

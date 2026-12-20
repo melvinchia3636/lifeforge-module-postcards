@@ -40,6 +40,7 @@ export const postcards = pgTable('entries', {
   id: uuid('id').defaultRandom().primaryKey(),
   front_image: varchar('front_image', { length: 512 }).notNull(),
   back_image: varchar('back_image', { length: 512 }).notNull(),
+  aspect_ratio: doublePrecision('aspect_ratio'),
   size: postcardSizeEnum('size').notNull(),
   material: postcardMaterialEnum('material').notNull(),
   is_location: boolean('is_location').default(true).notNull(),

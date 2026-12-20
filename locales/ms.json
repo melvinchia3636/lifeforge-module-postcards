@@ -124,5 +124,9 @@
     "currencyInvalid": "Mata wang mestilah kod tiga huruf yang sah",
     "priceRequired": "Harga diperlukan apabila dibeli",
     "currencyRequired": "Mata wang diperlukan apabila dibeli"
+  },
+  "viewModes": {
+    "grid": "Grid",
+    "gallery": "Galeri"
   }
 }
