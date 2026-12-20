@@ -1,5 +1,4 @@
 import dayjs from 'dayjs'
-import { useState } from 'react'
 
 import { useModuleTranslation } from '@lifeforge/localization'
 import {
@@ -11,13 +10,22 @@ import {
   ModalHeader,
   Stack,
   Text,
-  ZoomableImage
+  ZoomableImage,
+  createTabbedView
 } from '@lifeforge/ui'
 
 import { MODULE_NAMESPACE } from '@/constants'
 import { usePostcardActions } from '@/hooks/usePostcardActions'
 import { forgeAPI } from '@/manifest'
 import type { Postcard } from '@/types'
+import { formatPostcardPrice } from '@/utils/currency'
+
+const PostcardSideTabbedView = createTabbedView({
+  tabs: [
+    { id: 'front', name: 'sides.front', icon: 'tabler:photo' },
+    { id: 'back', name: 'sides.back', icon: 'tabler:photo-scan' }
+  ]
+})
 
 function PostcardDetailModal({
   data: { postcard },
@@ -29,15 +37,13 @@ function PostcardDetailModal({
   onClose: () => void
 }) {
   const { t } = useModuleTranslation()
-  const [side, setSide] = useState<'front' | 'back'>('front')
 
   const { handleEdit, handleDelete } = usePostcardActions(postcard, {
     onEdit: onClose,
     onDeleted: onClose
   })
 
-  const imageKey =
-    side === 'front' ? postcard.front_image : postcard.back_image
+  const priceLabel = formatPostcardPrice(postcard.price, postcard.currency)
 
   const metadata: {
     icon: string
@@ -69,7 +75,16 @@ function PostcardDetailModal({
       icon: 'tabler:calendar',
       label: t('details.acquiredDate'),
       value: dayjs(postcard.acquired_date).format('D MMMM YYYY')
-    }
+    },
+    ...(priceLabel
+      ? [
+          {
+            icon: 'tabler:currency-dollar',
+            label: t('details.price'),
+            value: priceLabel
+          }
+        ]
+      : [])
   ]
 
   return (
@@ -97,41 +112,39 @@ function PostcardDetailModal({
         }
         onClose={onClose}
       />
-      <Box
-        bg={{ base: 'bg-200', dark: 'bg-800' }}
-        overflow="hidden"
-        r="lg"
-        width="100%"
-      >
-        <ZoomableImage
-          alt={t(
-            side === 'front' ? 'details.frontAlt' : 'details.backAlt',
-            { location: postcard.location.name }
-          )}
-          aspectRatio="3 / 2"
-          fit="contain"
-          src={forgeAPI.getMedia({ key: imageKey })}
+      <PostcardSideTabbedView.Root>
+        <PostcardSideTabbedView.Selector />
+        <Box
+          bg={{ base: 'bg-200', dark: 'bg-800' }}
+          mt="md"
+          overflow="hidden"
+          r="lg"
           width="100%"
-        />
-      </Box>
-      <Flex align="center" gap="sm" justify="center" mt="md">
-        <Button
-          icon="tabler:photo"
-          namespace={false}
-          variant={side === 'front' ? 'primary' : 'secondary'}
-          onClick={() => setSide('front')}
         >
-          {t('sides.front')}
-        </Button>
-        <Button
-          icon="tabler:photo"
-          namespace={false}
-          variant={side === 'back' ? 'primary' : 'secondary'}
-          onClick={() => setSide('back')}
-        >
-          {t('sides.back')}
-        </Button>
-      </Flex>
+          <PostcardSideTabbedView.When tabId="front">
+            <ZoomableImage
+              alt={t('details.frontAlt', {
+                location: postcard.location.name
+              })}
+              aspectRatio="3 / 2"
+              fit="contain"
+              src={forgeAPI.getMedia({ key: postcard.front_image })}
+              width="100%"
+            />
+          </PostcardSideTabbedView.When>
+          <PostcardSideTabbedView.When tabId="back">
+            <ZoomableImage
+              alt={t('details.backAlt', {
+                location: postcard.location.name
+              })}
+              aspectRatio="3 / 2"
+              fit="contain"
+              src={forgeAPI.getMedia({ key: postcard.back_image })}
+              width="100%"
+            />
+          </PostcardSideTabbedView.When>
+        </Box>
+      </PostcardSideTabbedView.Root>
       <Grid gap="md" mt="lg" templateCols={{ base: 1, sm: 2 }} width="100%">
         {metadata.map(item => (
           <Stack key={item.label} gap="xs">

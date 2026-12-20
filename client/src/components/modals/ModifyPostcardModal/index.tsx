@@ -1,11 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import dayjs from 'dayjs'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import z from 'zod'
 
 import { useForgeMutation } from '@lifeforge/api'
 import { useModuleTranslation } from '@lifeforge/localization'
 import {
+  CurrencyCodeField,
+  CurrencyField,
   DateField,
   FileField,
   FormModal,
@@ -24,6 +26,7 @@ import {
 } from '@/constants'
 import { forgeAPI } from '@/manifest'
 import type { Postcard } from '@/types'
+import { isValidCurrencyCode } from '@/utils/currency'
 
 const EMPTY_LOCATION = {
   name: '',
@@ -88,7 +91,19 @@ function ModifyPostcardModal({
         longitude: z.number()
       })
     }),
-    acquired_date: z.date(t('validation.acquiredDateRequired'))
+    acquired_date: z.date(t('validation.acquiredDateRequired')),
+    price: z
+      .number()
+      .nullable()
+      .refine(
+        value => value === null || value >= 0,
+        t('validation.priceInvalid')
+      ),
+    currency: z.string().refine(
+      value =>
+        value.trim() === '' || isValidCurrencyCode(value),
+      t('validation.currencyInvalid')
+    )
   })
 
   const form = useForm({
@@ -108,10 +123,17 @@ function ModifyPostcardModal({
       location: initialData?.location ?? EMPTY_LOCATION,
       acquired_date: initialData?.acquired_date
         ? dayjs(initialData.acquired_date).toDate()
-        : dayjs().toDate()
+        : dayjs().toDate(),
+      price: initialData?.price ?? null,
+      currency: initialData?.currency ?? ''
     },
     mode: 'all',
     resolver: zodResolver(schema)
+  })
+
+  const currencyCode = useWatch({
+    control: form.control,
+    name: 'currency'
   })
 
   const sizeOptions = POSTCARD_SIZES.map(size => ({
@@ -131,7 +153,12 @@ function ModifyPostcardModal({
       size: values.size,
       material: values.material,
       location: values.location,
-      acquired_date: dayjs(values.acquired_date).format('YYYY-MM-DD')
+      acquired_date: dayjs(values.acquired_date).format('YYYY-MM-DD'),
+      price: values.price === null || values.price === 0 ? null : values.price,
+      currency:
+        values.currency.trim() === ''
+          ? null
+          : values.currency.trim().toUpperCase()
     }
 
     if (isEdit) {
@@ -202,6 +229,21 @@ function ModifyPostcardModal({
         icon="tabler:calendar"
         label="acquiredDate"
         name="acquired_date"
+      />
+      <CurrencyField
+        control={form.control}
+        icon="tabler:currency-dollar"
+        label="price"
+        name="price"
+        prefix={currencyCode || undefined}
+      />
+      <CurrencyCodeField
+        allowNone
+        control={form.control}
+        icon="tabler:currency-dollar"
+        label="currency"
+        name="currency"
+        noneLabel={t('none')}
       />
     </FormModal>
   )
