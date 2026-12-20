@@ -4,12 +4,13 @@ import { useModuleTranslation } from '@lifeforge/localization'
 import {
   Box,
   Flex,
+  Grid,
   MetadataRow,
   MetadataSection,
   ModalHeader,
+  SectionHeader,
   Text,
-  ZoomableImage,
-  createTabbedView
+  ZoomableImage
 } from '@lifeforge/ui'
 
 import {
@@ -20,13 +21,6 @@ import {
 import { forgeAPI } from '@/manifest'
 import type { Postcard } from '@/types'
 import { formatPostcardPriceSegments } from '@/utils/currency'
-
-const PostcardSideTabbedView = createTabbedView({
-  tabs: [
-    { id: 'front', name: 'sides.front', icon: 'tabler:photo' },
-    { id: 'back', name: 'sides.back', icon: 'tabler:photo-scan' }
-  ]
-})
 
 function PostcardDetailModal({
   data: { postcard },
@@ -60,6 +54,28 @@ function PostcardDetailModal({
       postcard.acquisition_location.name
       ? postcard.acquisition_location.formattedAddress
       : undefined
+
+  const aspectRatio =
+    postcard.aspect_ratio && postcard.aspect_ratio > 0
+      ? String(postcard.aspect_ratio)
+      : '3 / 2'
+
+  const sides = [
+    {
+      id: 'front',
+      image: postcard.front_image,
+      alt: postcard.is_location
+        ? t('details.frontAlt', { location: subjectName })
+        : t('details.frontTopicAlt', { topic: subjectName })
+    },
+    {
+      id: 'back',
+      image: postcard.back_image,
+      alt: postcard.is_location
+        ? t('details.backAlt', { location: subjectName })
+        : t('details.backTopicAlt', { topic: subjectName })
+    }
+  ]
 
   const rows = [
     {
@@ -149,50 +165,36 @@ function PostcardDetailModal({
   ]
 
   return (
-    <Box minWidth={{ base: '0', md: '42em' }} width="100%">
+    <Box minWidth={{ base: '0', md: '56em' }} width="100%">
       <ModalHeader
         icon="tabler:photo"
         namespace={MODULE_NAMESPACE}
         title="postcard.view"
         onClose={onClose}
       />
-      <PostcardSideTabbedView.Root>
-        <PostcardSideTabbedView.Selector />
-        <Box
-          bg={{ base: 'bg-200', dark: 'bg-800' }}
-          mt="md"
-          overflow="hidden"
-          r="lg"
-          width="100%"
-        >
-          <PostcardSideTabbedView.When tabId="front">
+      <Grid
+        gap="md"
+        mt="lg"
+        templateCols={{ base: '1fr', md: 'repeat(2, minmax(0, 1fr))' }}
+        width="100%"
+      >
+        {sides.map(side => (
+          <Box key={side.id}>
+            <SectionHeader mb="sm" title={t(`sides.${side.id}`)} />
             <ZoomableImage
-              alt={
-                postcard.is_location
-                  ? t('details.frontAlt', { location: subjectName })
-                  : t('details.frontTopicAlt', { topic: subjectName })
-              }
-              aspectRatio="3 / 2"
+              shadow
+              alt={side.alt}
+              aspectRatio={aspectRatio}
+              bg={{ base: 'bg-200', dark: 'bg-800' }}
               fit="contain"
-              src={forgeAPI.getMedia({ key: postcard.front_image })}
+              maxHeight="32em"
+              r="lg"
+              src={forgeAPI.getMedia({ key: side.image })}
               width="100%"
             />
-          </PostcardSideTabbedView.When>
-          <PostcardSideTabbedView.When tabId="back">
-            <ZoomableImage
-              alt={
-                postcard.is_location
-                  ? t('details.backAlt', { location: subjectName })
-                  : t('details.backTopicAlt', { topic: subjectName })
-              }
-              aspectRatio="3 / 2"
-              fit="contain"
-              src={forgeAPI.getMedia({ key: postcard.back_image })}
-              width="100%"
-            />
-          </PostcardSideTabbedView.When>
-        </Box>
-      </PostcardSideTabbedView.Root>
+          </Box>
+        ))}
+      </Grid>
       <Box mt="lg" width="100%">
         <MetadataSection title={t('details.sections.details')}>
           {rows.map(
