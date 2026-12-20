@@ -12,7 +12,11 @@ import {
   createTabbedView
 } from '@lifeforge/ui'
 
-import { MODULE_NAMESPACE } from '@/constants'
+import {
+  ACQUISITION_METHOD_ICONS,
+  MODULE_NAMESPACE,
+  POSTCARD_MATERIAL_ICONS
+} from '@/constants'
 import { forgeAPI } from '@/manifest'
 import type { Postcard } from '@/types'
 import { formatPostcardPrice } from '@/utils/currency'
@@ -63,7 +67,7 @@ function PostcardDetailModal({
       )
     },
     {
-      icon: 'tabler:palette',
+      icon: POSTCARD_MATERIAL_ICONS[postcard.material],
       label: 'material',
       children: (
         <Text align={{ sm: 'right' }}>
@@ -117,7 +121,7 @@ function PostcardDetailModal({
       )
     },
     postcard.acquisition_method && {
-      icon: 'tabler:tag',
+      icon: ACQUISITION_METHOD_ICONS[postcard.acquisition_method],
       label: 'acquisitionMethod',
       children: (
         <Text align={{ sm: 'right' }}>

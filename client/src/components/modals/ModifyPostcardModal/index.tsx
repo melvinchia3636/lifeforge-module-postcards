@@ -23,9 +23,11 @@ import {
 
 import {
   ACQUISITION_METHODS,
+  ACQUISITION_METHOD_ICONS,
   MODULE_NAMESPACE,
   POSTCARD_IMAGE_MIME_TYPES,
   POSTCARD_MATERIALS,
+  POSTCARD_MATERIAL_ICONS,
   POSTCARD_SIZES
 } from '@/constants'
 import { forgeAPI } from '@/manifest'
@@ -229,12 +231,14 @@ function ModifyPostcardModal({
 
   const materialOptions = POSTCARD_MATERIALS.map(material => ({
     text: t(`materials.${material}`),
-    value: material
+    value: material,
+    icon: POSTCARD_MATERIAL_ICONS[material]
   }))
 
   const acquisitionMethodOptions = ACQUISITION_METHODS.map(method => ({
     text: t(`acquisitionMethods.${method}`),
-    value: method
+    value: method,
+    icon: ACQUISITION_METHOD_ICONS[method]
   }))
 
   const handleSubmit = async (values: z.infer<typeof schema>) => {

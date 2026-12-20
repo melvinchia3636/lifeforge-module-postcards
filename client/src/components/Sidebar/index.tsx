@@ -8,7 +8,9 @@ import {
 
 import {
   ACQUISITION_METHODS,
+  ACQUISITION_METHOD_ICONS,
   POSTCARD_MATERIALS,
+  POSTCARD_MATERIAL_ICONS,
   POSTCARD_SIZES
 } from '@/constants'
 import { usePostcardFilter } from '@/hooks/usePostcardFilter'
@@ -52,7 +54,7 @@ function Sidebar({ counts }: { counts?: PostcardCounts }) {
         <SidebarItem
           key={material}
           active={filter.material === material}
-          icon="tabler:palette"
+          icon={POSTCARD_MATERIAL_ICONS[material]}
           label={t(`materials.${material}`)}
           namespace={false}
           number={counts?.materials[material] ?? 0}
@@ -71,7 +73,7 @@ function Sidebar({ counts }: { counts?: PostcardCounts }) {
         <SidebarItem
           key={method}
           active={filter.acquisition_method === method}
-          icon="tabler:tag"
+          icon={ACQUISITION_METHOD_ICONS[method]}
           label={t(`acquisitionMethods.${method}`)}
           namespace={false}
           number={counts?.acquisition_methods[method] ?? 0}

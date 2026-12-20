@@ -10,7 +10,9 @@ import {
 
 import {
   ACQUISITION_METHODS,
+  ACQUISITION_METHOD_ICONS,
   POSTCARD_MATERIALS,
+  POSTCARD_MATERIAL_ICONS,
   POSTCARD_SIZES
 } from '@/constants'
 import { usePostcardFilter } from '@/hooks/usePostcardFilter'
@@ -62,14 +64,14 @@ function InnerHeader({ totalItemsCount }: { totalItemsCount: number }) {
           material: {
             data: POSTCARD_MATERIALS.map(material => ({
               id: material,
-              icon: 'tabler:palette',
+              icon: POSTCARD_MATERIAL_ICONS[material],
               label: t(`materials.${material}`)
             }))
           },
           acquisition_method: {
             data: ACQUISITION_METHODS.map(method => ({
               id: method,
-              icon: 'tabler:tag',
+              icon: ACQUISITION_METHOD_ICONS[method],
               label: t(`acquisitionMethods.${method}`)
             }))
           }
