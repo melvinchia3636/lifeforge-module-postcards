@@ -19,7 +19,7 @@ import {
 } from '@/constants'
 import { forgeAPI } from '@/manifest'
 import type { Postcard } from '@/types'
-import { formatPostcardPrice } from '@/utils/currency'
+import { formatPostcardPriceSegments } from '@/utils/currency'
 
 const PostcardSideTabbedView = createTabbedView({
   tabs: [
@@ -39,7 +39,10 @@ function PostcardDetailModal({
 }) {
   const { t } = useModuleTranslation()
 
-  const priceLabel = formatPostcardPrice(postcard.price, postcard.currency)
+  const priceSegments = formatPostcardPriceSegments(
+    postcard.price,
+    postcard.currency
+  )
 
   const subjectName = postcard.is_location
     ? (postcard.location?.name ?? '')
@@ -130,10 +133,18 @@ function PostcardDetailModal({
       )
     },
     postcard.acquisition_method === 'bought' &&
-      Boolean(priceLabel) && {
+      priceSegments && {
         icon: 'tabler:currency-dollar',
         label: 'price',
-        children: <Text align={{ sm: 'right' }}>{priceLabel}</Text>
+        children: (
+          <Text align={{ sm: 'right' }}>
+            {priceSegments.map(({ muted, value }, index) => (
+              <Text key={index} as="span" color={muted ? 'muted' : undefined}>
+                {value}
+              </Text>
+            ))}
+          </Text>
+        )
       }
   ]
 

@@ -22,7 +22,7 @@ import {
 import { usePostcardActions } from '@/hooks/usePostcardActions'
 import { forgeAPI } from '@/manifest'
 import type { Postcard } from '@/types'
-import { formatPostcardPrice } from '@/utils/currency'
+import { formatPostcardPriceSegments } from '@/utils/currency'
 
 function PostcardCard({ postcard }: { postcard: Postcard }) {
   const { t } = useModuleTranslation()
@@ -37,7 +37,10 @@ function PostcardCard({ postcard }: { postcard: Postcard }) {
     ? t('details.frontAlt', { location: subjectName })
     : t('details.frontTopicAlt', { topic: subjectName })
 
-  const priceLabel = formatPostcardPrice(postcard.price, postcard.currency)
+  const priceSegments = formatPostcardPriceSegments(
+    postcard.price,
+    postcard.currency
+  )
 
   const metadataItems = [
     {
@@ -61,10 +64,14 @@ function PostcardCard({ postcard }: { postcard: Postcard }) {
       value: t(`acquisitionMethods.${postcard.acquisition_method}`)
     },
     postcard.acquisition_method === 'bought' &&
-      Boolean(priceLabel) && {
+      priceSegments && {
         icon: 'tabler:currency-dollar',
         label: 'price',
-        value: priceLabel
+        value: priceSegments.map(({ muted, value }, index) => (
+          <Text key={index} as="span" color={muted ? 'muted' : undefined}>
+            {value}
+          </Text>
+        ))
       }
   ].filter((item): item is Exclude<typeof item, false | null | undefined> =>
     Boolean(item)
