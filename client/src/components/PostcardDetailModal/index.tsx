@@ -5,10 +5,7 @@ import {
   Box,
   Button,
   Flex,
-  Grid,
-  Icon,
   ModalHeader,
-  Stack,
   Text,
   ZoomableImage,
   createTabbedView
@@ -19,6 +16,9 @@ import { usePostcardActions } from '@/hooks/usePostcardActions'
 import { forgeAPI } from '@/manifest'
 import type { Postcard } from '@/types'
 import { formatPostcardPrice } from '@/utils/currency'
+
+import DetailRow from './components/DetailRow'
+import Section from './components/Section'
 
 const PostcardSideTabbedView = createTabbedView({
   tabs: [
@@ -45,46 +45,90 @@ function PostcardDetailModal({
 
   const priceLabel = formatPostcardPrice(postcard.price, postcard.currency)
 
-  const metadata: {
-    icon: string
-    label: string
-    value: string
-    subvalue?: string
-  }[] = [
+  const locationSubvalue =
+    postcard.location.formattedAddress &&
+    postcard.location.formattedAddress !== postcard.location.name
+      ? postcard.location.formattedAddress
+      : undefined
+
+  const acquisitionLocationSubvalue =
+    postcard.acquisition_location?.formattedAddress &&
+    postcard.acquisition_location.formattedAddress !==
+      postcard.acquisition_location.name
+      ? postcard.acquisition_location.formattedAddress
+      : undefined
+
+  const rows = [
     {
       icon: 'tabler:ruler-measure',
-      label: t('details.size'),
-      value: t(`sizes.${postcard.size}`)
+      label: 'size',
+      children: (
+        <Text align={{ sm: 'right' }}>{t(`sizes.${postcard.size}`)}</Text>
+      )
     },
     {
       icon: 'tabler:palette',
-      label: t('details.material'),
-      value: t(`materials.${postcard.material}`)
+      label: 'material',
+      children: (
+        <Text align={{ sm: 'right' }}>
+          {t(`materials.${postcard.material}`)}
+        </Text>
+      )
     },
     {
       icon: 'tabler:map-pin',
-      label: t('details.location'),
-      value: postcard.location.name,
-      subvalue:
-        postcard.location.formattedAddress &&
-        postcard.location.formattedAddress !== postcard.location.name
-          ? postcard.location.formattedAddress
-          : undefined
+      label: 'location',
+      children: (
+        <Flex align={{ sm: 'end' }} direction="column" gap="xs">
+          <Text align={{ sm: 'right' }}>{postcard.location.name}</Text>
+          {locationSubvalue && (
+            <Text align={{ sm: 'right' }} color="muted" size="sm">
+              {locationSubvalue}
+            </Text>
+          )}
+        </Flex>
+      )
     },
     {
       icon: 'tabler:calendar',
-      label: t('details.acquiredDate'),
-      value: dayjs(postcard.acquired_date).format('D MMMM YYYY')
+      label: 'acquiredDate',
+      children: (
+        <Text align={{ sm: 'right' }}>
+          {dayjs(postcard.acquired_date).format('D MMMM YYYY')}
+        </Text>
+      )
     },
-    ...(priceLabel
-      ? [
-          {
-            icon: 'tabler:currency-dollar',
-            label: t('details.price'),
-            value: priceLabel
-          }
-        ]
-      : [])
+    postcard.acquisition_location && {
+      icon: 'tabler:shopping-bag',
+      label: 'acquisitionLocation',
+      children: (
+        <Flex align={{ sm: 'end' }} direction="column" gap="xs">
+          <Text align={{ sm: 'right' }}>
+            {postcard.acquisition_location.name}
+          </Text>
+          {acquisitionLocationSubvalue && (
+            <Text align={{ sm: 'right' }} color="muted" size="sm">
+              {acquisitionLocationSubvalue}
+            </Text>
+          )}
+        </Flex>
+      )
+    },
+    postcard.acquisition_method && {
+      icon: 'tabler:tag',
+      label: 'acquisitionMethod',
+      children: (
+        <Text align={{ sm: 'right' }}>
+          {t(`acquisitionMethods.${postcard.acquisition_method}`)}
+        </Text>
+      )
+    },
+    postcard.acquisition_method === 'bought' &&
+      Boolean(priceLabel) && {
+        icon: 'tabler:currency-dollar',
+        label: 'price',
+        children: <Text align={{ sm: 'right' }}>{priceLabel}</Text>
+      }
   ]
 
   return (
@@ -145,24 +189,11 @@ function PostcardDetailModal({
           </PostcardSideTabbedView.When>
         </Box>
       </PostcardSideTabbedView.Root>
-      <Grid gap="md" mt="lg" templateCols={{ base: 1, sm: 2 }} width="100%">
-        {metadata.map(item => (
-          <Stack key={item.label} gap="xs">
-            <Flex align="center" gap="xs">
-              <Icon color="muted" icon={item.icon} />
-              <Text color="muted" size="sm" weight="medium">
-                {item.label}
-              </Text>
-            </Flex>
-            <Text size="lg">{item.value}</Text>
-            {item.subvalue && (
-              <Text color="muted" size="sm">
-                {item.subvalue}
-              </Text>
-            )}
-          </Stack>
-        ))}
-      </Grid>
+      <Box mt="lg" width="100%">
+        <Section title="details">
+          <DetailRow rows={rows} />
+        </Section>
+      </Box>
     </Box>
   )
 }
