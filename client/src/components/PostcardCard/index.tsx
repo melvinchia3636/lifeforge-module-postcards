@@ -18,14 +18,11 @@ import { POSTCARD_IMAGE_THUMB } from '@/constants'
 import { usePostcardActions } from '@/hooks/usePostcardActions'
 import { forgeAPI } from '@/manifest'
 import type { Postcard } from '@/types'
-import { formatPostcardPrice } from '@/utils/currency'
 
 function PostcardCard({ postcard }: { postcard: Postcard }) {
   const { t } = useModuleTranslation()
   const { open } = useModalStore()
   const { handleEdit, handleDelete } = usePostcardActions(postcard)
-
-  const priceLabel = formatPostcardPrice(postcard.price, postcard.currency)
 
   const handleOpenDetail = () => {
     open(PostcardDetailModal, { postcard })
@@ -72,14 +69,6 @@ function PostcardCard({ postcard }: { postcard: Postcard }) {
               {dayjs(postcard.acquired_date).format('D MMMM YYYY')}
             </Text>
           </Flex>
-          {priceLabel && (
-            <Flex align="center" gap="xs">
-              <Icon color="muted" icon="tabler:currency-dollar" />
-              <Text size="base" weight="medium">
-                {priceLabel}
-              </Text>
-            </Flex>
-          )}
         </Flex>
         <ContextMenu align="end" flexShrink="0">
           <ContextMenuItem

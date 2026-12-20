@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import dayjs from 'dayjs'
+import { useEffect } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import z from 'zod'
 
@@ -145,10 +146,22 @@ function ModifyPostcardModal({
     resolver: zodResolver(schema)
   })
 
+  const acquisitionMethod = useWatch({
+    control: form.control,
+    name: 'acquisition_method'
+  })
+
   const currencyCode = useWatch({
     control: form.control,
     name: 'currency'
   })
+
+  useEffect(() => {
+    if (acquisitionMethod !== 'bought') {
+      form.setValue('price', null)
+      form.setValue('currency', '')
+    }
+  }, [acquisitionMethod, form])
 
   const sizeOptions = POSTCARD_SIZES.map(size => ({
     text: t(`sizes.${size}`),
@@ -179,8 +192,14 @@ function ModifyPostcardModal({
           : null,
       acquisition_method: values.acquisition_method,
       acquired_date: dayjs(values.acquired_date).format('YYYY-MM-DD'),
-      price: values.price === null || values.price === 0 ? null : values.price,
+      price:
+        values.acquisition_method !== 'bought' ||
+        values.price === null ||
+        values.price === 0
+          ? null
+          : values.price,
       currency:
+        values.acquisition_method !== 'bought' ||
         values.currency.trim() === ''
           ? null
           : values.currency.trim().toUpperCase()
@@ -269,21 +288,25 @@ function ModifyPostcardModal({
         label="acquiredDate"
         name="acquired_date"
       />
-      <CurrencyField
-        control={form.control}
-        icon="tabler:currency-dollar"
-        label="price"
-        name="price"
-        prefix={currencyCode || undefined}
-      />
-      <CurrencyCodeField
-        allowNone
-        control={form.control}
-        icon="tabler:currency-dollar"
-        label="currency"
-        name="currency"
-        noneLabel={t('none')}
-      />
+      {acquisitionMethod === 'bought' && (
+        <>
+          <CurrencyField
+            control={form.control}
+            icon="tabler:currency-dollar"
+            label="price"
+            name="price"
+            prefix={currencyCode || undefined}
+          />
+          <CurrencyCodeField
+            allowNone
+            control={form.control}
+            icon="tabler:currency-dollar"
+            label="currency"
+            name="currency"
+            noneLabel={t('none')}
+          />
+        </>
+      )}
     </FormModal>
   )
 }

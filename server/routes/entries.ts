@@ -96,6 +96,21 @@ function parseIngestPrice(
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
 }
 
+function hasPriceForNonBoughtMethod(
+  acquisitionMethod: string | null | undefined,
+  price: number | null | undefined,
+  currency: string | null | undefined
+): boolean {
+  if (acquisitionMethod === 'bought') {
+    return false
+  }
+
+  return (
+    (price !== null && price !== undefined) ||
+    (currency !== null && currency !== undefined && currency.trim() !== '')
+  )
+}
+
 function validateImageMedia(value: ImageMedia, label: string): string | null {
   if (value === undefined || value === 'keep') {
     return null
@@ -281,6 +296,18 @@ export const create = forge
       core: { storage },
       response
     }) => {
+      if (
+        hasPriceForNonBoughtMethod(
+          body.acquisition_method,
+          body.price,
+          body.currency
+        )
+      ) {
+        return response.badRequest(
+          'Price and currency are only allowed when acquisition method is bought'
+        )
+      }
+
       const savedImages = await storePostcardImages(
         storage,
         media.front_image,
@@ -382,6 +409,12 @@ export const ingest = forge
 
       const acquisitionMethod = body.acquisition_method ?? null
 
+      if (hasPriceForNonBoughtMethod(acquisitionMethod, price, body.currency)) {
+        return response.badRequest(
+          'Price and currency are only allowed when acquisition method is bought'
+        )
+      }
+
       const savedImages = await storePostcardImages(
         storage,
         media.front_image,
@@ -452,6 +485,18 @@ export const update = forge
 
       if (!current) {
         return response.notFound()
+      }
+
+      if (
+        hasPriceForNonBoughtMethod(
+          body.acquisition_method,
+          body.price,
+          body.currency
+        )
+      ) {
+        return response.badRequest(
+          'Price and currency are only allowed when acquisition method is bought'
+        )
       }
 
       const validationError =
