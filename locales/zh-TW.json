@@ -40,6 +40,8 @@
     "size": "尺寸",
     "material": "材質",
     "location": "地點",
+    "acquisitionLocation": "取得地點",
+    "acquisitionMethod": "取得方式",
     "acquiredDate": "取得日期",
     "price": "價格",
     "currency": "貨幣"
@@ -54,6 +56,11 @@
     "metal": "金屬",
     "wood": "木質"
   },
+  "acquisitionMethods": {
+    "bought": "購買",
+    "free": "免費",
+    "gifted": "贈送"
+  },
   "sides": {
     "front": "正面",
     "back": "背面"
@@ -62,10 +69,15 @@
     "size": "尺寸",
     "material": "材質",
     "location": "地點",
+    "acquisitionLocation": "取得地點",
+    "acquisitionMethod": "取得方式",
     "acquiredDate": "取得日期",
     "price": "價格",
     "frontAlt": "來自{{location}}的明信片正面",
-    "backAlt": "來自{{location}}的明信片背面"
+    "backAlt": "來自{{location}}的明信片背面",
+    "sections": {
+      "details": "詳情"
+    }
   },
   "deleteConfirm": {
     "deleteTitle": "刪除明信片",
@@ -75,6 +87,7 @@
     "all": "全部明信片",
     "size": "尺寸",
     "material": "材質",
+    "acquisitionMethod": "取得方式",
     "open": "開啟篩選"
   },
   "headers": {

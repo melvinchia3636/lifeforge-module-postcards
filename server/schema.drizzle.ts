@@ -30,6 +30,11 @@ export const postcardMaterialEnum = pgEnum('postcards_material', [
   'wood'
 ])
 
+export const postcardAcquisitionMethodEnum = pgEnum(
+  'postcards_acquisition_method',
+  ['bought', 'free', 'gifted']
+)
+
 export const postcards = pgTable('entries', {
   id: uuid('id').defaultRandom().primaryKey(),
   front_image: varchar('front_image', { length: 512 }).notNull(),
@@ -37,6 +42,8 @@ export const postcards = pgTable('entries', {
   size: postcardSizeEnum('size').notNull(),
   material: postcardMaterialEnum('material').notNull(),
   location: jsonb('location').$type<PostcardLocation>().notNull(),
+  acquisition_location: jsonb('acquisition_location').$type<PostcardLocation | null>(),
+  acquisition_method: postcardAcquisitionMethodEnum('acquisition_method'),
   acquired_date: date('acquired_date').notNull(),
   price: doublePrecision('price'),
   currency: varchar('currency', { length: 3 }),

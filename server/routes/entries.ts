@@ -17,18 +17,21 @@ const postcardLocationSchema = LocationSchema.extend({
 })
 
 const postcardDto = createSelectSchema(postcards)
-  .omit({ location: true })
+  .omit({ acquisition_location: true, location: true })
   .extend({
-    location: postcardLocationSchema
+    location: postcardLocationSchema,
+    acquisition_location: postcardLocationSchema.nullable()
   })
 
 const postcardInputDto = postcardDto
   .pick({
     size: true,
     material: true,
-    location: true
+    location: true,
+    acquisition_method: true
   })
   .extend({
+    acquisition_location: postcardLocationSchema.nullable(),
     acquired_date: z.iso.date(),
     price: z.number().nonnegative('Price must be non-negative').nullable(),
     currency: z
@@ -42,6 +45,11 @@ const ingestInputDto = z.object({
   size: postcardInputDto.shape.size,
   material: postcardInputDto.shape.material,
   location: z.union([postcardLocationSchema, z.string()]),
+  acquisition_location: z
+    .union([postcardLocationSchema, z.string()])
+    .nullable()
+    .optional(),
+  acquisition_method: postcardInputDto.shape.acquisition_method.optional(),
   acquired_date: postcardInputDto.shape.acquired_date,
   price: z.union([z.number(), z.string()]).nullable().optional(),
   currency: z
@@ -221,6 +229,12 @@ export const list = forge
           entry.location.formattedAddress
             .toLowerCase()
             .includes(normalizedQuery) ||
+          entry.acquisition_location?.name
+            .toLowerCase()
+            .includes(normalizedQuery) ||
+          entry.acquisition_location?.formattedAddress
+            .toLowerCase()
+            .includes(normalizedQuery) ||
           entry.acquired_date.includes(normalizedQuery)
 
         return matchesFilters && matchesQuery
@@ -285,6 +299,8 @@ export const create = forge
           size: body.size,
           material: body.material,
           location: body.location,
+          acquisition_location: body.acquisition_location,
+          acquisition_method: body.acquisition_method,
           acquired_date: body.acquired_date,
           price: body.price,
           currency: normalizeCurrencyCode(body.currency)
@@ -339,11 +355,32 @@ export const ingest = forge
         return response.badRequest('Invalid location')
       }
 
+      let acquisitionLocation: z.infer<typeof postcardLocationSchema> | null =
+        null
+
+      if (
+        body.acquisition_location !== undefined &&
+        body.acquisition_location !== null &&
+        body.acquisition_location !== ''
+      ) {
+        const parsedAcquisitionLocation = parseIngestLocation(
+          body.acquisition_location
+        )
+
+        if (!parsedAcquisitionLocation) {
+          return response.badRequest('Invalid acquisition location')
+        }
+
+        acquisitionLocation = parsedAcquisitionLocation
+      }
+
       const price = parseIngestPrice(body.price)
 
       if (price === undefined) {
         return response.badRequest('Invalid price')
       }
+
+      const acquisitionMethod = body.acquisition_method ?? null
 
       const savedImages = await storePostcardImages(
         storage,
@@ -363,6 +400,8 @@ export const ingest = forge
           size: body.size,
           material: body.material,
           location,
+          acquisition_location: acquisitionLocation,
+          acquisition_method: acquisitionMethod,
           acquired_date: body.acquired_date,
           price,
           currency: normalizeCurrencyCode(body.currency)
@@ -466,6 +505,8 @@ export const update = forge
           size: body.size,
           material: body.material,
           location: body.location,
+          acquisition_location: body.acquisition_location,
+          acquisition_method: body.acquisition_method,
           acquired_date: body.acquired_date,
           price: body.price,
           currency: normalizeCurrencyCode(body.currency),

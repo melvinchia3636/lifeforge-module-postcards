@@ -40,6 +40,8 @@
     "size": "Saiz",
     "material": "Bahan",
     "location": "Lokasi",
+    "acquisitionLocation": "Tempat Diperoleh",
+    "acquisitionMethod": "Kaedah Perolehan",
     "acquiredDate": "Tarikh Diperoleh",
     "price": "Harga",
     "currency": "Mata Wang"
@@ -54,6 +56,11 @@
     "metal": "Logam",
     "wood": "Kayu"
   },
+  "acquisitionMethods": {
+    "bought": "Dibeli",
+    "free": "Percuma",
+    "gifted": "Dihadiahkan"
+  },
   "sides": {
     "front": "Depan",
     "back": "Belakang"
@@ -62,10 +69,15 @@
     "size": "Saiz",
     "material": "Bahan",
     "location": "Lokasi",
+    "acquisitionLocation": "Tempat Diperoleh",
+    "acquisitionMethod": "Kaedah Perolehan",
     "acquiredDate": "Tarikh Diperoleh",
     "price": "Harga",
     "frontAlt": "Bahagian depan poskad dari {{location}}",
-    "backAlt": "Bahagian belakang poskad dari {{location}}"
+    "backAlt": "Bahagian belakang poskad dari {{location}}",
+    "sections": {
+      "details": "Butiran"
+    }
   },
   "deleteConfirm": {
     "deleteTitle": "Padam Poskad",
@@ -75,6 +87,7 @@
     "all": "Semua Poskad",
     "size": "Saiz",
     "material": "Bahan",
+    "acquisitionMethod": "Kaedah Perolehan",
     "open": "Buka penapis"
   },
   "headers": {

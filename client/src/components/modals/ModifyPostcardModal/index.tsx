@@ -19,6 +19,7 @@ import {
 } from '@lifeforge/ui'
 
 import {
+  ACQUISITION_METHODS,
   MODULE_NAMESPACE,
   POSTCARD_IMAGE_MIME_TYPES,
   POSTCARD_MATERIALS,
@@ -91,6 +92,17 @@ function ModifyPostcardModal({
         longitude: z.number()
       })
     }),
+    acquisition_location: z
+      .object({
+        name: z.string(),
+        formattedAddress: z.string(),
+        location: z.object({
+          latitude: z.number(),
+          longitude: z.number()
+        })
+      })
+      .nullable(),
+    acquisition_method: z.enum(ACQUISITION_METHODS),
     acquired_date: z.date(t('validation.acquiredDateRequired')),
     price: z
       .number()
@@ -121,6 +133,8 @@ function ModifyPostcardModal({
       size: initialData?.size ?? POSTCARD_SIZES[0],
       material: initialData?.material ?? POSTCARD_MATERIALS[0],
       location: initialData?.location ?? EMPTY_LOCATION,
+      acquisition_location: initialData?.acquisition_location ?? null,
+      acquisition_method: initialData?.acquisition_method ?? 'bought',
       acquired_date: initialData?.acquired_date
         ? dayjs(initialData.acquired_date).toDate()
         : dayjs().toDate(),
@@ -146,6 +160,11 @@ function ModifyPostcardModal({
     value: material
   }))
 
+  const acquisitionMethodOptions = ACQUISITION_METHODS.map(method => ({
+    text: t(`acquisitionMethods.${method}`),
+    value: method
+  }))
+
   const handleSubmit = async (values: z.infer<typeof schema>) => {
     const payload = {
       front_image: convertFormFileFieldData(values.front_image),
@@ -153,6 +172,12 @@ function ModifyPostcardModal({
       size: values.size,
       material: values.material,
       location: values.location,
+      acquisition_location:
+        values.acquisition_location &&
+        values.acquisition_location.name.trim() !== ''
+          ? values.acquisition_location
+          : null,
+      acquisition_method: values.acquisition_method,
       acquired_date: dayjs(values.acquired_date).format('YYYY-MM-DD'),
       price: values.price === null || values.price === 0 ? null : values.price,
       currency:
@@ -222,6 +247,20 @@ function ModifyPostcardModal({
         icon="tabler:map-pin"
         label="location"
         name="location"
+      />
+      <LocationField
+        control={form.control}
+        icon="tabler:shopping-bag"
+        label="acquisitionLocation"
+        name="acquisition_location"
+      />
+      <ListboxField
+        required
+        control={form.control}
+        icon="tabler:tag"
+        label="acquisitionMethod"
+        name="acquisition_method"
+        options={acquisitionMethodOptions}
       />
       <DateField
         required

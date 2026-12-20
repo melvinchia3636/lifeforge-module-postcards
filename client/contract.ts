@@ -34,6 +34,15 @@ export interface EndpointEntriesCreate_InputBody {
       longitude: number;
     };
   };
+  acquisition_method: ("bought" | "free" | "gifted") | null;
+  acquisition_location: {
+    name: string;
+    formattedAddress: string;
+    location: {
+      latitude: number;
+      longitude: number;
+    };
+  } | null;
   acquired_date: string;
   price: number | null;
   currency: string | null;
@@ -44,6 +53,7 @@ export interface EndpointEntriesCreate_OutputCREATED {
   back_image: string;
   size: "5" | "6" | "7";
   material: "paper" | "metal" | "wood";
+  acquisition_method: ("bought" | "free" | "gifted") | null;
   acquired_date: string;
   price: number | null;
   currency: string | null;
@@ -57,6 +67,14 @@ export interface EndpointEntriesCreate_OutputCREATED {
       longitude: number;
     };
   };
+  acquisition_location: {
+    name: string;
+    formattedAddress: string;
+    location: {
+      latitude: number;
+      longitude: number;
+    };
+  } | null;
 }
 export interface EndpointEntriesIngest {
   method: "post";
@@ -82,6 +100,20 @@ export interface EndpointEntriesIngest_InputBody {
         };
       }
     | string;
+  acquisition_location?:
+    | (
+        | {
+            name: string;
+            formattedAddress: string;
+            location: {
+              latitude: number;
+              longitude: number;
+            };
+          }
+        | string
+      )
+    | null;
+  acquisition_method?: ("bought" | "free" | "gifted") | null;
   acquired_date: string;
   price?: (number | string) | null;
   currency?: string | null;
@@ -92,6 +124,7 @@ export interface EndpointEntriesIngest_OutputCREATED {
   back_image: string;
   size: "5" | "6" | "7";
   material: "paper" | "metal" | "wood";
+  acquisition_method: ("bought" | "free" | "gifted") | null;
   acquired_date: string;
   price: number | null;
   currency: string | null;
@@ -105,6 +138,14 @@ export interface EndpointEntriesIngest_OutputCREATED {
       longitude: number;
     };
   };
+  acquisition_location: {
+    name: string;
+    formattedAddress: string;
+    location: {
+      latitude: number;
+      longitude: number;
+    };
+  } | null;
 }
 export interface EndpointEntriesList {
   method: "get";
@@ -121,6 +162,7 @@ export interface EndpointEntriesList_InputQuery {
   query?: string;
   size?: "5" | "6" | "7";
   material?: "paper" | "metal" | "wood";
+  acquisition_method?: ("bought" | "free" | "gifted") | null;
 }
 export interface EndpointEntriesList_OutputOK {
   items: {
@@ -129,6 +171,7 @@ export interface EndpointEntriesList_OutputOK {
     back_image: string;
     size: "5" | "6" | "7";
     material: "paper" | "metal" | "wood";
+    acquisition_method: ("bought" | "free" | "gifted") | null;
     acquired_date: string;
     price: number | null;
     currency: string | null;
@@ -142,6 +185,14 @@ export interface EndpointEntriesList_OutputOK {
         longitude: number;
       };
     };
+    acquisition_location: {
+      name: string;
+      formattedAddress: string;
+      location: {
+        latitude: number;
+        longitude: number;
+      };
+    } | null;
   }[];
   page: number;
   totalPages: number;
@@ -157,6 +208,11 @@ export interface EndpointEntriesList_OutputOK {
       paper: number;
       metal: number;
       wood: number;
+    };
+    acquisition_methods: {
+      bought: number;
+      free: number;
+      gifted: number;
     };
   };
 }
@@ -198,6 +254,15 @@ export interface EndpointEntriesUpdate_InputBody {
       longitude: number;
     };
   };
+  acquisition_method: ("bought" | "free" | "gifted") | null;
+  acquisition_location: {
+    name: string;
+    formattedAddress: string;
+    location: {
+      latitude: number;
+      longitude: number;
+    };
+  } | null;
   acquired_date: string;
   price: number | null;
   currency: string | null;
@@ -208,6 +273,7 @@ export interface EndpointEntriesUpdate_OutputOK {
   back_image: string;
   size: "5" | "6" | "7";
   material: "paper" | "metal" | "wood";
+  acquisition_method: ("bought" | "free" | "gifted") | null;
   acquired_date: string;
   price: number | null;
   currency: string | null;
@@ -221,6 +287,14 @@ export interface EndpointEntriesUpdate_OutputOK {
       longitude: number;
     };
   };
+  acquisition_location: {
+    name: string;
+    formattedAddress: string;
+    location: {
+      latitude: number;
+      longitude: number;
+    };
+  } | null;
 }
 export interface EndpointSettingsGet {
   method: "get";

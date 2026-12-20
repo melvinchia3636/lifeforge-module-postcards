@@ -40,6 +40,8 @@
     "size": "Size",
     "material": "Material",
     "location": "Location",
+    "acquisitionLocation": "Place of Acquisition",
+    "acquisitionMethod": "Acquisition Method",
     "acquiredDate": "Date Acquired",
     "price": "Price",
     "currency": "Currency"
@@ -54,6 +56,11 @@
     "metal": "Metal",
     "wood": "Wood"
   },
+  "acquisitionMethods": {
+    "bought": "Bought",
+    "free": "Free",
+    "gifted": "Gifted"
+  },
   "sides": {
     "front": "Front",
     "back": "Back"
@@ -62,10 +69,15 @@
     "size": "Size",
     "material": "Material",
     "location": "Location",
+    "acquisitionLocation": "Place of Acquisition",
+    "acquisitionMethod": "Acquisition Method",
     "acquiredDate": "Date Acquired",
     "price": "Price",
     "frontAlt": "Front of postcard from {{location}}",
-    "backAlt": "Back of postcard from {{location}}"
+    "backAlt": "Back of postcard from {{location}}",
+    "sections": {
+      "details": "Details"
+    }
   },
   "deleteConfirm": {
     "deleteTitle": "Delete Postcard",
@@ -75,6 +87,7 @@
     "all": "All Postcards",
     "size": "Size",
     "material": "Material",
+    "acquisitionMethod": "Acquisition Method",
     "open": "Open filters"
   },
   "headers": {
