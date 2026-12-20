@@ -1,5 +1,3 @@
-import { useMemo } from 'react'
-
 import { useModuleTranslation } from '@lifeforge/localization'
 import {
   SidebarDivider,
@@ -10,33 +8,11 @@ import {
 
 import { POSTCARD_MATERIALS, POSTCARD_SIZES } from '@/constants'
 import { usePostcardFilter } from '@/hooks/usePostcardFilter'
-import type { Postcard } from '@/types'
+import type { PostcardCounts } from '@/types'
 
-function Sidebar({ postcards }: { postcards: Postcard[] }) {
+function Sidebar({ counts }: { counts?: PostcardCounts }) {
   const { t } = useModuleTranslation()
   const { filter, updateFilter, clearFilters } = usePostcardFilter()
-
-  const sizeCounts = useMemo(
-    () =>
-      Object.fromEntries(
-        POSTCARD_SIZES.map(size => [
-          size,
-          postcards.filter(postcard => postcard.size === size).length
-        ])
-      ) as Record<Postcard['size'], number>,
-    [postcards]
-  )
-
-  const materialCounts = useMemo(
-    () =>
-      Object.fromEntries(
-        POSTCARD_MATERIALS.map(material => [
-          material,
-          postcards.filter(postcard => postcard.material === material).length
-        ])
-      ) as Record<Postcard['material'], number>,
-    [postcards]
-  )
 
   return (
     <SidebarWrapper>
@@ -45,7 +21,7 @@ function Sidebar({ postcards }: { postcards: Postcard[] }) {
         icon="tabler:mail"
         label={t('sidebar.all')}
         namespace={false}
-        number={postcards.length}
+        number={counts?.total ?? 0}
         onClick={clearFilters}
       />
       <SidebarDivider />
@@ -57,7 +33,7 @@ function Sidebar({ postcards }: { postcards: Postcard[] }) {
           icon="tabler:ruler-measure"
           label={t(`sizes.${size}`)}
           namespace={false}
-          number={sizeCounts[size]}
+          number={counts?.sizes[size] ?? 0}
           onCancelButtonClick={() => updateFilter('size', null)}
           onClick={() =>
             updateFilter('size', filter.size === size ? null : size)
@@ -73,7 +49,7 @@ function Sidebar({ postcards }: { postcards: Postcard[] }) {
           icon="tabler:palette"
           label={t(`materials.${material}`)}
           namespace={false}
-          number={materialCounts[material]}
+          number={counts?.materials[material] ?? 0}
           onCancelButtonClick={() => updateFilter('material', null)}
           onClick={() =>
             updateFilter(

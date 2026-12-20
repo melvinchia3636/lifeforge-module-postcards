@@ -1,15 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useMemo } from 'react'
+import { useCallback } from 'react'
 
 import { useModuleTranslation } from '@lifeforge/localization'
 import {
+  Box,
   Button,
   ContentWrapperWithSidebar,
+  ContextMenu,
+  ContextMenuItem,
   EmptyStateScreen,
   FAB,
   Grid,
   LayoutWithSidebar,
   ModuleHeader,
+  Pagination,
+  Scrollbar,
   WithQuery,
   useModalStore
 } from '@lifeforge/ui'
@@ -17,6 +22,7 @@ import {
 import InnerHeader from '@/components/InnerHeader'
 import PostcardCard from '@/components/PostcardCard'
 import Sidebar from '@/components/Sidebar'
+import IngestTokenModal from '@/components/modals/IngestTokenModal'
 import ModifyPostcardModal from '@/components/modals/ModifyPostcardModal'
 import { usePostcardFilter } from '@/hooks/usePostcardFilter'
 import { forgeAPI } from '@/manifest'
@@ -24,20 +30,17 @@ import { forgeAPI } from '@/manifest'
 function Postcards() {
   const { open } = useModalStore()
   const { t } = useModuleTranslation()
-  const { filter } = usePostcardFilter()
-  const postcardsQuery = useQuery(forgeAPI.entries.list.queryOptions())
+  const { filter, setPage } = usePostcardFilter()
 
-  const postcards = postcardsQuery.data ?? []
-  const isFiltered = Boolean(filter.size || filter.material)
-
-  const filteredPostcards = useMemo(
-    () =>
-      postcards.filter(
-        postcard =>
-          (!filter.size || postcard.size === filter.size) &&
-          (!filter.material || postcard.material === filter.material)
-      ),
-    [filter.material, filter.size, postcards]
+  const postcardsQuery = useQuery(
+    forgeAPI.entries.list
+      .input({
+        page: filter.page.toString(),
+        query: filter.q.trim() || undefined,
+        size: filter.size || undefined,
+        material: filter.material || undefined
+      })
+      .queryOptions()
   )
 
   const handleCreate = useCallback(() => {
@@ -48,43 +51,76 @@ function Postcards() {
     <>
       <ModuleHeader
         trailing={
-          <Button
-            display={{ base: 'none', md: 'flex' }}
-            icon="tabler:plus"
-            namespace={false}
-            onClick={handleCreate}
-          >
-            {t('actions.new')}
-          </Button>
+          <>
+            <Button
+              display={{ base: 'none', md: 'flex' }}
+              icon="tabler:plus"
+              namespace={false}
+              onClick={handleCreate}
+            >
+              {t('actions.new')}
+            </Button>
+            <ContextMenu>
+              <ContextMenuItem
+                icon="tabler:key"
+                label={t('actions.ingestToken')}
+                namespace={false}
+                onClick={() => {
+                  open(IngestTokenModal, {})
+                }}
+              />
+            </ContextMenu>
+          </>
         }
       />
       <LayoutWithSidebar>
-        <Sidebar postcards={postcards} />
+        <Sidebar counts={postcardsQuery.data?.counts} />
         <ContentWrapperWithSidebar>
           <InnerHeader
-            isFiltered={isFiltered}
-            totalItemsCount={filteredPostcards.length}
+            totalItemsCount={postcardsQuery.data?.totalItems ?? 0}
           />
           <WithQuery query={postcardsQuery}>
-            {allPostcards =>
-              allPostcards.length === 0 ? (
+            {data =>
+              data.counts.total === 0 ? (
                 <EmptyStateScreen
                   icon="tabler:mail-off"
                   message={{ id: 'postcards' }}
                 />
-              ) : filteredPostcards.length > 0 ? (
-                <Grid
-                  as="ul"
-                  gap="md"
-                  mt="lg"
-                  pb="2xl"
-                  templateCols="repeat(auto-fill, minmax(18rem, 1fr))"
-                  width="100%"
-                >
-                  {filteredPostcards.map(postcard => (
-                    <PostcardCard key={postcard.id} postcard={postcard} />
-                  ))}
-                </Grid>
+              ) : data.totalItems > 0 ? (
+                <Box flex="1" minHeight="0" mt="lg" width="100%">
+                  <Scrollbar pb={{ base: '2xl', md: 'none' }}>
+                    {data.totalPages > 1 && (
+                      <Pagination
+                        mb="md"
+                        page={data.page}
+                        totalPages={data.totalPages}
+                        onPageChange={setPage}
+                      />
+                    )}
+                    <Grid
+                      as="ul"
+                      gap="sm"
+                      templateCols={{
+                        base: 'repeat(auto-fill, minmax(16rem, 1fr))',
+                        sm: 'repeat(auto-fill, minmax(20rem, 1fr))'
+                      }}
+                      width="100%"
+                    >
+                      {data.items.map(postcard => (
+                        <PostcardCard key={postcard.id} postcard={postcard} />
+                      ))}
+                    </Grid>
+                    {data.totalPages > 1 && (
+                      <Pagination
+                        mb="lg"
+                        mt="md"
+                        page={data.page}
+                        totalPages={data.totalPages}
+                        onPageChange={setPage}
+                      />
+                    )}
+                  </Scrollbar>
+                </Box>
               ) : (
                 <EmptyStateScreen
                   icon="tabler:filter-off"
