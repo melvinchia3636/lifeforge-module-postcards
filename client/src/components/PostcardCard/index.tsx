@@ -2,22 +2,27 @@ import dayjs from 'dayjs'
 
 import { useModuleTranslation } from '@lifeforge/localization'
 import {
+  Box,
   Card,
   ContextMenu,
   ContextMenuItem,
   Flex,
   Icon,
   Image,
-  TagChip,
   Text,
   useModalStore
 } from '@lifeforge/ui'
 
 import PostcardDetailModal from '@/components/PostcardDetailModal'
-import { POSTCARD_IMAGE_THUMB } from '@/constants'
+import {
+  ACQUISITION_METHOD_ICONS,
+  POSTCARD_IMAGE_THUMB,
+  POSTCARD_MATERIAL_ICONS
+} from '@/constants'
 import { usePostcardActions } from '@/hooks/usePostcardActions'
 import { forgeAPI } from '@/manifest'
 import type { Postcard } from '@/types'
+import { formatPostcardPrice } from '@/utils/currency'
 
 function PostcardCard({ postcard }: { postcard: Postcard }) {
   const { t } = useModuleTranslation()
@@ -32,12 +37,51 @@ function PostcardCard({ postcard }: { postcard: Postcard }) {
     ? t('details.frontAlt', { location: subjectName })
     : t('details.frontTopicAlt', { topic: subjectName })
 
+  const priceLabel = formatPostcardPrice(postcard.price, postcard.currency)
+
+  const metadataItems = [
+    {
+      icon: 'tabler:ruler-measure',
+      label: 'size',
+      value: t(`sizes.${postcard.size}`)
+    },
+    {
+      icon: POSTCARD_MATERIAL_ICONS[postcard.material],
+      label: 'material',
+      value: t(`materials.${postcard.material}`)
+    },
+    {
+      icon: 'tabler:calendar',
+      label: 'acquiredDate',
+      value: dayjs(postcard.acquired_date).format('D MMMM YYYY')
+    },
+    postcard.acquisition_method && {
+      icon: ACQUISITION_METHOD_ICONS[postcard.acquisition_method],
+      label: 'acquisitionMethod',
+      value: t(`acquisitionMethods.${postcard.acquisition_method}`)
+    },
+    postcard.acquisition_method === 'bought' &&
+      Boolean(priceLabel) && {
+        icon: 'tabler:currency-dollar',
+        label: 'price',
+        value: priceLabel
+      }
+  ].filter((item): item is Exclude<typeof item, false | null | undefined> =>
+    Boolean(item)
+  )
+
   const handleOpenDetail = () => {
     open(PostcardDetailModal, { postcard })
   }
 
   return (
-    <Card isInteractive as="li" onClick={handleOpenDetail}>
+    <Card
+      isInteractive
+      as="li"
+      direction="column"
+      gap="md"
+      onClick={handleOpenDetail}
+    >
       <Image
         alt={subjectAlt}
         aspectRatio="3 / 2"
@@ -51,37 +95,26 @@ function PostcardCard({ postcard }: { postcard: Postcard }) {
         })}
         width="100%"
       />
-      <Flex align="start" gap="sm" mt="md" width="100%">
-        <Flex direction="column" flex="1" gap="sm" minWidth="0">
-          <Flex gap="xs" wrap="wrap">
-            <TagChip
-              as="span"
-              icon="tabler:ruler-measure"
-              label={t(`sizes.${postcard.size}`)}
-            />
-            <TagChip
-              as="span"
-              icon="tabler:palette"
-              label={t(`materials.${postcard.material}`)}
-            />
-          </Flex>
-          <Flex align="center" gap="xs" minWidth="0">
-            <Icon
-              color="muted"
-              icon={postcard.is_location ? 'tabler:map-pin' : 'tabler:tag'}
-            />
-            <Text truncate size="base" weight="medium">
-              {subjectName}
-            </Text>
-          </Flex>
-          <Flex align="center" gap="xs">
-            <Icon color="muted" icon="tabler:calendar" />
-            <Text color="muted" size="base">
-              {dayjs(postcard.acquired_date).format('D MMMM YYYY')}
-            </Text>
-          </Flex>
+      <Flex direction="column" flex="1" width="100%">
+        <Text as="h1" lineClamp={2} size="xl" weight="semibold">
+          {subjectName}
+        </Text>
+        <Flex gapX="xl" gapY="md" mt="md" wrap="wrap">
+          {metadataItems.map(({ icon, label, value }) => (
+            <Box key={label}>
+              <Flex align="center" gap="xs" mb="xs">
+                <Icon color="muted" icon={icon} />
+                <Text color="muted" weight="medium">
+                  {t(`details.${label}`)}
+                </Text>
+              </Flex>
+              <Text>{value}</Text>
+            </Box>
+          ))}
         </Flex>
-        <ContextMenu align="end" flexShrink="0">
+      </Flex>
+      <Box position="absolute" right="1em" top="1em">
+        <ContextMenu align="end">
           <ContextMenuItem
             icon="tabler:pencil"
             label={t('actions.edit')}
@@ -96,7 +129,7 @@ function PostcardCard({ postcard }: { postcard: Postcard }) {
             onClick={handleDelete}
           />
         </ContextMenu>
-      </Flex>
+      </Box>
     </Card>
   )
 }
