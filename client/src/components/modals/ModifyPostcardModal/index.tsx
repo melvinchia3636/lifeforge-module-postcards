@@ -14,6 +14,8 @@ import {
   FormModal,
   ListboxField,
   LocationField,
+  SwitchField,
+  TextField,
   convertFormFileFieldData,
   fileValueSchema,
   getFormFileFieldInitialData
@@ -85,14 +87,18 @@ function ModifyPostcardModal({
     }),
     size: z.enum(POSTCARD_SIZES),
     material: z.enum(POSTCARD_MATERIALS),
-    location: z.object({
-      name: z.string().trim().min(1, t('validation.locationRequired')),
-      formattedAddress: z.string(),
-      location: z.object({
-        latitude: z.number(),
-        longitude: z.number()
+    is_location: z.boolean(),
+    location: z
+      .object({
+        name: z.string(),
+        formattedAddress: z.string(),
+        location: z.object({
+          latitude: z.number(),
+          longitude: z.number()
+        })
       })
-    }),
+      .nullable(),
+    topic: z.string().nullable(),
     acquisition_location: z
       .object({
         name: z.string(),
@@ -117,6 +123,42 @@ function ModifyPostcardModal({
         value.trim() === '' || isValidCurrencyCode(value),
       t('validation.currencyInvalid')
     )
+  }).superRefine((values, ctx) => {
+    if (values.is_location) {
+      if (!values.location || values.location.name.trim() === '') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['location'],
+          message: t('validation.locationRequired')
+        })
+      }
+    } else if (!values.topic || values.topic.trim() === '') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['topic'],
+        message: t('validation.topicRequired')
+      })
+    }
+
+    if (values.acquisition_method !== 'bought') {
+      return
+    }
+
+    if (values.price === null || values.price === 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['price'],
+        message: t('validation.priceRequired')
+      })
+    }
+
+    if (values.currency.trim() === '') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['currency'],
+        message: t('validation.currencyRequired')
+      })
+    }
   })
 
   const form = useForm({
@@ -133,7 +175,11 @@ function ModifyPostcardModal({
       ),
       size: initialData?.size ?? POSTCARD_SIZES[0],
       material: initialData?.material ?? POSTCARD_MATERIALS[0],
-      location: initialData?.location ?? EMPTY_LOCATION,
+      is_location: initialData?.is_location ?? true,
+      location:
+        initialData?.location ??
+        (initialData?.is_location === false ? null : EMPTY_LOCATION),
+      topic: initialData?.topic ?? '',
       acquisition_location: initialData?.acquisition_location ?? null,
       acquisition_method: initialData?.acquisition_method ?? 'bought',
       acquired_date: initialData?.acquired_date
@@ -146,6 +192,11 @@ function ModifyPostcardModal({
     resolver: zodResolver(schema)
   })
 
+  const isLocation = useWatch({
+    control: form.control,
+    name: 'is_location'
+  })
+
   const acquisitionMethod = useWatch({
     control: form.control,
     name: 'acquisition_method'
@@ -155,6 +206,14 @@ function ModifyPostcardModal({
     control: form.control,
     name: 'currency'
   })
+
+  useEffect(() => {
+    if (isLocation) {
+      form.setValue('topic', '')
+    } else {
+      form.setValue('location', null)
+    }
+  }, [isLocation, form])
 
   useEffect(() => {
     if (acquisitionMethod !== 'bought') {
@@ -184,7 +243,9 @@ function ModifyPostcardModal({
       back_image: convertFormFileFieldData(values.back_image),
       size: values.size,
       material: values.material,
-      location: values.location,
+      is_location: values.is_location,
+      location: values.is_location ? values.location : null,
+      topic: values.is_location ? null : (values.topic?.trim() || null),
       acquisition_location:
         values.acquisition_location &&
         values.acquisition_location.name.trim() !== ''
@@ -260,13 +321,30 @@ function ModifyPostcardModal({
         name="material"
         options={materialOptions}
       />
-      <LocationField
-        required
+      <SwitchField
         control={form.control}
         icon="tabler:map-pin"
-        label="location"
-        name="location"
+        label="isLocation"
+        name="is_location"
       />
+      {isLocation ? (
+        <LocationField
+          required
+          control={form.control}
+          icon="tabler:map-pin"
+          label="location"
+          name="location"
+        />
+      ) : (
+        <TextField
+          required
+          control={form.control}
+          icon="tabler:tag"
+          label="topic"
+          name="topic"
+          placeholder={t('inputs.topicPlaceholder')}
+        />
+      )}
       <LocationField
         control={form.control}
         icon="tabler:shopping-bag"
@@ -291,6 +369,7 @@ function ModifyPostcardModal({
       {acquisitionMethod === 'bought' && (
         <>
           <CurrencyField
+            required
             control={form.control}
             icon="tabler:currency-dollar"
             label="price"
@@ -298,12 +377,11 @@ function ModifyPostcardModal({
             prefix={currencyCode || undefined}
           />
           <CurrencyCodeField
-            allowNone
+            required
             control={form.control}
             icon="tabler:currency-dollar"
             label="currency"
             name="currency"
-            noneLabel={t('none')}
           />
         </>
       )}

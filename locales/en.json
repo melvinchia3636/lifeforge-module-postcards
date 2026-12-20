@@ -40,6 +40,9 @@
     "size": "Size",
     "material": "Material",
     "location": "Location",
+    "isLocation": "Represents a location",
+    "topic": "Topic",
+    "topicPlaceholder": "e.g. Architecture",
     "acquisitionLocation": "Place of Acquisition",
     "acquisitionMethod": "Acquisition Method",
     "acquiredDate": "Date Acquired",
@@ -69,12 +72,15 @@
     "size": "Size",
     "material": "Material",
     "location": "Location",
+    "topic": "Topic",
     "acquisitionLocation": "Place of Acquisition",
     "acquisitionMethod": "Acquisition Method",
     "acquiredDate": "Date Acquired",
     "price": "Price",
     "frontAlt": "Front of postcard from {{location}}",
     "backAlt": "Back of postcard from {{location}}",
+    "frontTopicAlt": "Front of postcard about {{topic}}",
+    "backTopicAlt": "Back of postcard about {{topic}}",
     "sections": {
       "details": "Details"
     }
@@ -112,8 +118,11 @@
     "frontImageRequired": "Front image is required",
     "backImageRequired": "Back image is required",
     "locationRequired": "Location is required",
+    "topicRequired": "Topic is required",
     "acquiredDateRequired": "Date acquired is required",
     "priceInvalid": "Price must be a non-negative number",
-    "currencyInvalid": "Currency must be a valid three-letter code"
+    "currencyInvalid": "Currency must be a valid three-letter code",
+    "priceRequired": "Price is required when bought",
+    "currencyRequired": "Currency is required when bought"
   }
 }

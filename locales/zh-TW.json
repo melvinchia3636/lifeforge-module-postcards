@@ -40,6 +40,9 @@
     "size": "尺寸",
     "material": "材質",
     "location": "地點",
+    "isLocation": "代表地點",
+    "topic": "主題",
+    "topicPlaceholder": "例如：建築",
     "acquisitionLocation": "取得地點",
     "acquisitionMethod": "取得方式",
     "acquiredDate": "取得日期",
@@ -69,12 +72,15 @@
     "size": "尺寸",
     "material": "材質",
     "location": "地點",
+    "topic": "主題",
     "acquisitionLocation": "取得地點",
     "acquisitionMethod": "取得方式",
     "acquiredDate": "取得日期",
     "price": "價格",
     "frontAlt": "來自{{location}}的明信片正面",
     "backAlt": "來自{{location}}的明信片背面",
+    "frontTopicAlt": "關於{{topic}}的明信片正面",
+    "backTopicAlt": "關於{{topic}}的明信片背面",
     "sections": {
       "details": "詳情"
     }
@@ -112,8 +118,11 @@
     "frontImageRequired": "請上傳正面圖片",
     "backImageRequired": "請上傳背面圖片",
     "locationRequired": "請選擇地點",
+    "topicRequired": "請填寫主題",
     "acquiredDateRequired": "請選擇取得日期",
     "priceInvalid": "價格必須是非負數",
-    "currencyInvalid": "貨幣必須是有效的三位字母代碼"
+    "currencyInvalid": "貨幣必須是有效的三位字母代碼",
+    "priceRequired": "購買時必須填寫價格",
+    "currencyRequired": "購買時必須選擇貨幣"
   }
 }

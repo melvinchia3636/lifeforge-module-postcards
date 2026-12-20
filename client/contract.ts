@@ -33,8 +33,10 @@ export interface EndpointEntriesCreate_InputBody {
       latitude: number;
       longitude: number;
     };
-  };
+  } | null;
+  is_location: boolean;
   acquisition_method: ("bought" | "free" | "gifted") | null;
+  topic: string | null;
   acquisition_location: {
     name: string;
     formattedAddress: string;
@@ -53,6 +55,8 @@ export interface EndpointEntriesCreate_OutputCREATED {
   back_image: string;
   size: "5" | "6" | "7";
   material: "paper" | "metal" | "wood";
+  is_location: boolean;
+  topic: string | null;
   acquisition_method: ("bought" | "free" | "gifted") | null;
   acquired_date: string;
   price: number | null;
@@ -66,7 +70,7 @@ export interface EndpointEntriesCreate_OutputCREATED {
       latitude: number;
       longitude: number;
     };
-  };
+  } | null;
   acquisition_location: {
     name: string;
     formattedAddress: string;
@@ -90,16 +94,21 @@ export interface EndpointEntriesIngest_InputBody {
   token: string;
   size: "5" | "6" | "7";
   material: "paper" | "metal" | "wood";
-  location:
-    | {
-        name: string;
-        formattedAddress: string;
-        location: {
-          latitude: number;
-          longitude: number;
-        };
-      }
-    | string;
+  location?:
+    | (
+        | {
+            name: string;
+            formattedAddress: string;
+            location: {
+              latitude: number;
+              longitude: number;
+            };
+          }
+        | string
+      )
+    | null;
+  is_location?: boolean | ("true" | "false");
+  topic?: string | null;
   acquisition_location?:
     | (
         | {
@@ -124,6 +133,8 @@ export interface EndpointEntriesIngest_OutputCREATED {
   back_image: string;
   size: "5" | "6" | "7";
   material: "paper" | "metal" | "wood";
+  is_location: boolean;
+  topic: string | null;
   acquisition_method: ("bought" | "free" | "gifted") | null;
   acquired_date: string;
   price: number | null;
@@ -137,7 +148,7 @@ export interface EndpointEntriesIngest_OutputCREATED {
       latitude: number;
       longitude: number;
     };
-  };
+  } | null;
   acquisition_location: {
     name: string;
     formattedAddress: string;
@@ -171,6 +182,8 @@ export interface EndpointEntriesList_OutputOK {
     back_image: string;
     size: "5" | "6" | "7";
     material: "paper" | "metal" | "wood";
+    is_location: boolean;
+    topic: string | null;
     acquisition_method: ("bought" | "free" | "gifted") | null;
     acquired_date: string;
     price: number | null;
@@ -184,7 +197,7 @@ export interface EndpointEntriesList_OutputOK {
         latitude: number;
         longitude: number;
       };
-    };
+    } | null;
     acquisition_location: {
       name: string;
       formattedAddress: string;
@@ -253,8 +266,10 @@ export interface EndpointEntriesUpdate_InputBody {
       latitude: number;
       longitude: number;
     };
-  };
+  } | null;
+  is_location: boolean;
   acquisition_method: ("bought" | "free" | "gifted") | null;
+  topic: string | null;
   acquisition_location: {
     name: string;
     formattedAddress: string;
@@ -273,6 +288,8 @@ export interface EndpointEntriesUpdate_OutputOK {
   back_image: string;
   size: "5" | "6" | "7";
   material: "paper" | "metal" | "wood";
+  is_location: boolean;
+  topic: string | null;
   acquisition_method: ("bought" | "free" | "gifted") | null;
   acquired_date: string;
   price: number | null;
@@ -286,7 +303,7 @@ export interface EndpointEntriesUpdate_OutputOK {
       latitude: number;
       longitude: number;
     };
-  };
+  } | null;
   acquisition_location: {
     name: string;
     formattedAddress: string;

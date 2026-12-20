@@ -40,6 +40,9 @@
     "size": "尺寸",
     "material": "材质",
     "location": "地点",
+    "isLocation": "代表地点",
+    "topic": "主题",
+    "topicPlaceholder": "例如：建筑",
     "acquisitionLocation": "获取地点",
     "acquisitionMethod": "获取方式",
     "acquiredDate": "获取日期",
@@ -69,12 +72,15 @@
     "size": "尺寸",
     "material": "材质",
     "location": "地点",
+    "topic": "主题",
     "acquisitionLocation": "获取地点",
     "acquisitionMethod": "获取方式",
     "acquiredDate": "获取日期",
     "price": "价格",
     "frontAlt": "来自{{location}}的明信片正面",
     "backAlt": "来自{{location}}的明信片背面",
+    "frontTopicAlt": "关于{{topic}}的明信片正面",
+    "backTopicAlt": "关于{{topic}}的明信片背面",
     "sections": {
       "details": "详情"
     }
@@ -112,8 +118,11 @@
     "frontImageRequired": "请上传正面图片",
     "backImageRequired": "请上传背面图片",
     "locationRequired": "请选择地点",
+    "topicRequired": "请填写主题",
     "acquiredDateRequired": "请选择获取日期",
     "priceInvalid": "价格必须是非负数",
-    "currencyInvalid": "货币必须是有效的三位字母代码"
+    "currencyInvalid": "货币必须是有效的三位字母代码",
+    "priceRequired": "购买时必须填写价格",
+    "currencyRequired": "购买时必须选择货币"
   }
 }

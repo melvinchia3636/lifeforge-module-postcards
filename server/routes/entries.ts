@@ -6,7 +6,7 @@ import type { FileStorage, StagedFile } from '@lifeforge/file-storage'
 import { LocationSchema } from '@lifeforge/server-utils'
 
 import forge from '../forge'
-import { postcards } from '../schema.drizzle'
+import { postcards, type PostcardLocation } from '../schema.drizzle'
 import { isValidCurrencyCode, normalizeCurrencyCode } from '../utils/currency'
 import { tokenMatches } from '../utils/token'
 
@@ -19,7 +19,7 @@ const postcardLocationSchema = LocationSchema.extend({
 const postcardDto = createSelectSchema(postcards)
   .omit({ acquisition_location: true, location: true })
   .extend({
-    location: postcardLocationSchema,
+    location: postcardLocationSchema.nullable(),
     acquisition_location: postcardLocationSchema.nullable()
   })
 
@@ -28,9 +28,11 @@ const postcardInputDto = postcardDto
     size: true,
     material: true,
     location: true,
+    is_location: true,
     acquisition_method: true
   })
   .extend({
+    topic: z.string().max(512).nullable(),
     acquisition_location: postcardLocationSchema.nullable(),
     acquired_date: z.iso.date(),
     price: z.number().nonnegative('Price must be non-negative').nullable(),
@@ -44,7 +46,14 @@ const ingestInputDto = z.object({
   token: z.string().min(1),
   size: postcardInputDto.shape.size,
   material: postcardInputDto.shape.material,
-  location: z.union([postcardLocationSchema, z.string()]),
+  location: z
+    .union([postcardLocationSchema, z.string()])
+    .nullable()
+    .optional(),
+  is_location: z
+    .union([z.boolean(), z.enum(['true', 'false'])])
+    .optional(),
+  topic: z.string().max(512).nullable().optional(),
   acquisition_location: z
     .union([postcardLocationSchema, z.string()])
     .nullable()
@@ -84,6 +93,46 @@ function parseIngestLocation(
   }
 }
 
+function parseIngestIsLocation(
+  value: boolean | 'true' | 'false' | undefined
+): boolean {
+  if (typeof value === 'boolean') {
+    return value
+  }
+
+  return value !== 'false'
+}
+
+function getSubjectValidationError(
+  isLocation: boolean,
+  location: PostcardLocation | null,
+  topic: string | null
+): string | null {
+  const trimmedTopic = topic?.trim() ?? ''
+
+  if (isLocation) {
+    if (!location) {
+      return 'Location is required when postcard represents a location'
+    }
+
+    if (trimmedTopic) {
+      return 'Topic is only allowed when postcard represents a topic'
+    }
+
+    return null
+  }
+
+  if (!trimmedTopic) {
+    return 'Topic is required when postcard represents a topic'
+  }
+
+  if (location) {
+    return 'Location is only allowed when postcard represents a location'
+  }
+
+  return null
+}
+
 function parseIngestPrice(
   value: string | number | null | undefined
 ): number | null | undefined {
@@ -96,19 +145,31 @@ function parseIngestPrice(
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
 }
 
-function hasPriceForNonBoughtMethod(
+function getPricingValidationError(
   acquisitionMethod: string | null | undefined,
   price: number | null | undefined,
   currency: string | null | undefined
-): boolean {
+): string | null {
   if (acquisitionMethod === 'bought') {
-    return false
+    if (price === null || price === undefined || price <= 0) {
+      return 'Price must be greater than 0 when acquisition method is bought'
+    }
+
+    if (currency === null || currency === undefined || currency.trim() === '') {
+      return 'Currency is required when acquisition method is bought'
+    }
+
+    return null
   }
 
-  return (
+  if (
     (price !== null && price !== undefined) ||
     (currency !== null && currency !== undefined && currency.trim() !== '')
-  )
+  ) {
+    return 'Price and currency are only allowed when acquisition method is bought'
+  }
+
+  return null
 }
 
 function validateImageMedia(value: ImageMedia, label: string): string | null {
@@ -257,10 +318,11 @@ export const list = forge
 
         const matchesQuery =
           normalizedQuery === '' ||
-          entry.location.name.toLowerCase().includes(normalizedQuery) ||
-          entry.location.formattedAddress
+          entry.location?.name.toLowerCase().includes(normalizedQuery) ||
+          entry.location?.formattedAddress
             .toLowerCase()
             .includes(normalizedQuery) ||
+          entry.topic?.toLowerCase().includes(normalizedQuery) ||
           entry.acquisition_location?.name
             .toLowerCase()
             .includes(normalizedQuery) ||
@@ -313,16 +375,24 @@ export const create = forge
       core: { storage },
       response
     }) => {
-      if (
-        hasPriceForNonBoughtMethod(
-          body.acquisition_method,
-          body.price,
-          body.currency
-        )
-      ) {
-        return response.badRequest(
-          'Price and currency are only allowed when acquisition method is bought'
-        )
+      const subjectError = getSubjectValidationError(
+        body.is_location,
+        body.location,
+        body.topic
+      )
+
+      if (subjectError) {
+        return response.badRequest(subjectError)
+      }
+
+      const pricingError = getPricingValidationError(
+        body.acquisition_method,
+        body.price,
+        body.currency
+      )
+
+      if (pricingError) {
+        return response.badRequest(pricingError)
       }
 
       const savedImages = await storePostcardImages(
@@ -342,7 +412,9 @@ export const create = forge
           back_image: savedImages.backKey,
           size: body.size,
           material: body.material,
-          location: body.location,
+          is_location: body.is_location,
+          location: body.is_location ? body.location : null,
+          topic: body.is_location ? null : (body.topic?.trim() ?? null),
           acquisition_location: body.acquisition_location,
           acquisition_method: body.acquisition_method,
           acquired_date: body.acquired_date,
@@ -393,10 +465,32 @@ export const ingest = forge
         return response.unauthorized()
       }
 
-      const location = parseIngestLocation(body.location)
+      const isLocation = parseIngestIsLocation(body.is_location)
 
-      if (!location) {
-        return response.badRequest('Invalid location')
+      let location: z.infer<typeof postcardLocationSchema> | null = null
+
+      if (
+        body.location !== undefined &&
+        body.location !== null &&
+        body.location !== ''
+      ) {
+        location = parseIngestLocation(body.location)
+
+        if (!location) {
+          return response.badRequest('Invalid location')
+        }
+      }
+
+      const topic = body.topic?.trim() || null
+
+      const subjectError = getSubjectValidationError(
+        isLocation,
+        location,
+        topic
+      )
+
+      if (subjectError) {
+        return response.badRequest(subjectError)
       }
 
       let acquisitionLocation: z.infer<typeof postcardLocationSchema> | null =
@@ -426,10 +520,14 @@ export const ingest = forge
 
       const acquisitionMethod = body.acquisition_method ?? null
 
-      if (hasPriceForNonBoughtMethod(acquisitionMethod, price, body.currency)) {
-        return response.badRequest(
-          'Price and currency are only allowed when acquisition method is bought'
-        )
+      const pricingError = getPricingValidationError(
+        acquisitionMethod,
+        price,
+        body.currency
+      )
+
+      if (pricingError) {
+        return response.badRequest(pricingError)
       }
 
       const savedImages = await storePostcardImages(
@@ -449,7 +547,9 @@ export const ingest = forge
           back_image: savedImages.backKey,
           size: body.size,
           material: body.material,
-          location,
+          is_location: isLocation,
+          location: isLocation ? location : null,
+          topic: isLocation ? null : topic,
           acquisition_location: acquisitionLocation,
           acquisition_method: acquisitionMethod,
           acquired_date: body.acquired_date,
@@ -504,16 +604,24 @@ export const update = forge
         return response.notFound()
       }
 
-      if (
-        hasPriceForNonBoughtMethod(
-          body.acquisition_method,
-          body.price,
-          body.currency
-        )
-      ) {
-        return response.badRequest(
-          'Price and currency are only allowed when acquisition method is bought'
-        )
+      const subjectError = getSubjectValidationError(
+        body.is_location,
+        body.location,
+        body.topic
+      )
+
+      if (subjectError) {
+        return response.badRequest(subjectError)
+      }
+
+      const pricingError = getPricingValidationError(
+        body.acquisition_method,
+        body.price,
+        body.currency
+      )
+
+      if (pricingError) {
+        return response.badRequest(pricingError)
       }
 
       const validationError =
@@ -566,7 +674,9 @@ export const update = forge
           back_image: backImage,
           size: body.size,
           material: body.material,
-          location: body.location,
+          is_location: body.is_location,
+          location: body.is_location ? body.location : null,
+          topic: body.is_location ? null : (body.topic?.trim() ?? null),
           acquisition_location: body.acquisition_location,
           acquisition_method: body.acquisition_method,
           acquired_date: body.acquired_date,

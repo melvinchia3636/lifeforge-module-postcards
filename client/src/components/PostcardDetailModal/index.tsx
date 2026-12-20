@@ -3,7 +3,6 @@ import dayjs from 'dayjs'
 import { useModuleTranslation } from '@lifeforge/localization'
 import {
   Box,
-  Button,
   Flex,
   ModalHeader,
   Text,
@@ -12,7 +11,6 @@ import {
 } from '@lifeforge/ui'
 
 import { MODULE_NAMESPACE } from '@/constants'
-import { usePostcardActions } from '@/hooks/usePostcardActions'
 import { forgeAPI } from '@/manifest'
 import type { Postcard } from '@/types'
 import { formatPostcardPrice } from '@/utils/currency'
@@ -38,15 +36,14 @@ function PostcardDetailModal({
 }) {
   const { t } = useModuleTranslation()
 
-  const { handleEdit, handleDelete } = usePostcardActions(postcard, {
-    onEdit: onClose,
-    onDeleted: onClose
-  })
-
   const priceLabel = formatPostcardPrice(postcard.price, postcard.currency)
 
+  const subjectName = postcard.is_location
+    ? (postcard.location?.name ?? '')
+    : (postcard.topic ?? '')
+
   const locationSubvalue =
-    postcard.location.formattedAddress &&
+    postcard.location?.formattedAddress &&
     postcard.location.formattedAddress !== postcard.location.name
       ? postcard.location.formattedAddress
       : undefined
@@ -75,20 +72,28 @@ function PostcardDetailModal({
         </Text>
       )
     },
-    {
-      icon: 'tabler:map-pin',
-      label: 'location',
-      children: (
-        <Flex align={{ sm: 'end' }} direction="column" gap="xs">
-          <Text align={{ sm: 'right' }}>{postcard.location.name}</Text>
-          {locationSubvalue && (
-            <Text align={{ sm: 'right' }} color="muted" size="sm">
-              {locationSubvalue}
-            </Text>
-          )}
-        </Flex>
-      )
-    },
+    postcard.is_location
+      ? postcard.location && {
+          icon: 'tabler:map-pin',
+          label: 'location',
+          children: (
+            <Flex align={{ sm: 'end' }} direction="column" gap="xs">
+              <Text align={{ sm: 'right' }}>{postcard.location.name}</Text>
+              {locationSubvalue && (
+                <Text align={{ sm: 'right' }} color="muted" size="sm">
+                  {locationSubvalue}
+                </Text>
+              )}
+            </Flex>
+          )
+        }
+      : {
+          icon: 'tabler:tag',
+          label: 'topic',
+          children: (
+            <Text align={{ sm: 'right' }}>{postcard.topic}</Text>
+          )
+        },
     {
       icon: 'tabler:calendar',
       label: 'acquiredDate',
@@ -137,23 +142,6 @@ function PostcardDetailModal({
         icon="tabler:photo"
         namespace={MODULE_NAMESPACE}
         title="postcard.view"
-        trailing={
-          <Flex align="center" gap="xs">
-            <Button
-              aria-label={t('actions.edit')}
-              icon="tabler:pencil"
-              variant="plain"
-              onClick={handleEdit}
-            />
-            <Button
-              dangerous
-              aria-label={t('actions.delete')}
-              icon="tabler:trash"
-              variant="plain"
-              onClick={handleDelete}
-            />
-          </Flex>
-        }
         onClose={onClose}
       />
       <PostcardSideTabbedView.Root>
@@ -167,9 +155,11 @@ function PostcardDetailModal({
         >
           <PostcardSideTabbedView.When tabId="front">
             <ZoomableImage
-              alt={t('details.frontAlt', {
-                location: postcard.location.name
-              })}
+              alt={
+                postcard.is_location
+                  ? t('details.frontAlt', { location: subjectName })
+                  : t('details.frontTopicAlt', { topic: subjectName })
+              }
               aspectRatio="3 / 2"
               fit="contain"
               src={forgeAPI.getMedia({ key: postcard.front_image })}
@@ -178,9 +168,11 @@ function PostcardDetailModal({
           </PostcardSideTabbedView.When>
           <PostcardSideTabbedView.When tabId="back">
             <ZoomableImage
-              alt={t('details.backAlt', {
-                location: postcard.location.name
-              })}
+              alt={
+                postcard.is_location
+                  ? t('details.backAlt', { location: subjectName })
+                  : t('details.backTopicAlt', { topic: subjectName })
+              }
               aspectRatio="3 / 2"
               fit="contain"
               src={forgeAPI.getMedia({ key: postcard.back_image })}

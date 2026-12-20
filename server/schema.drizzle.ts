@@ -1,5 +1,6 @@
 import { type RelationsBuilder } from 'drizzle-orm'
 import {
+  boolean,
   date,
   doublePrecision,
   jsonb,
@@ -41,7 +42,9 @@ export const postcards = pgTable('entries', {
   back_image: varchar('back_image', { length: 512 }).notNull(),
   size: postcardSizeEnum('size').notNull(),
   material: postcardMaterialEnum('material').notNull(),
-  location: jsonb('location').$type<PostcardLocation>().notNull(),
+  is_location: boolean('is_location').default(true).notNull(),
+  location: jsonb('location').$type<PostcardLocation | null>(),
+  topic: varchar('topic', { length: 512 }),
   acquisition_location: jsonb('acquisition_location').$type<PostcardLocation | null>(),
   acquisition_method: postcardAcquisitionMethodEnum('acquisition_method'),
   acquired_date: date('acquired_date').notNull(),

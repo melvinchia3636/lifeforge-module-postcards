@@ -24,6 +24,14 @@ function PostcardCard({ postcard }: { postcard: Postcard }) {
   const { open } = useModalStore()
   const { handleEdit, handleDelete } = usePostcardActions(postcard)
 
+  const subjectName = postcard.is_location
+    ? (postcard.location?.name ?? '')
+    : (postcard.topic ?? '')
+
+  const subjectAlt = postcard.is_location
+    ? t('details.frontAlt', { location: subjectName })
+    : t('details.frontTopicAlt', { topic: subjectName })
+
   const handleOpenDetail = () => {
     open(PostcardDetailModal, { postcard })
   }
@@ -31,7 +39,7 @@ function PostcardCard({ postcard }: { postcard: Postcard }) {
   return (
     <Card isInteractive as="li" onClick={handleOpenDetail}>
       <Image
-        alt={t('details.frontAlt', { location: postcard.location.name })}
+        alt={subjectAlt}
         aspectRatio="3 / 2"
         bg={{ base: 'bg-200', dark: 'bg-800' }}
         fit="contain"
@@ -58,9 +66,12 @@ function PostcardCard({ postcard }: { postcard: Postcard }) {
             />
           </Flex>
           <Flex align="center" gap="xs" minWidth="0">
-            <Icon color="muted" icon="tabler:map-pin" />
+            <Icon
+              color="muted"
+              icon={postcard.is_location ? 'tabler:map-pin' : 'tabler:tag'}
+            />
             <Text truncate size="base" weight="medium">
-              {postcard.location.name}
+              {subjectName}
             </Text>
           </Flex>
           <Flex align="center" gap="xs">

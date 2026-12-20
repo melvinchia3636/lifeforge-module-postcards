@@ -40,6 +40,9 @@
     "size": "Saiz",
     "material": "Bahan",
     "location": "Lokasi",
+    "isLocation": "Mewakili lokasi",
+    "topic": "Topik",
+    "topicPlaceholder": "cth. Seni Bina",
     "acquisitionLocation": "Tempat Diperoleh",
     "acquisitionMethod": "Kaedah Perolehan",
     "acquiredDate": "Tarikh Diperoleh",
@@ -69,12 +72,15 @@
     "size": "Saiz",
     "material": "Bahan",
     "location": "Lokasi",
+    "topic": "Topik",
     "acquisitionLocation": "Tempat Diperoleh",
     "acquisitionMethod": "Kaedah Perolehan",
     "acquiredDate": "Tarikh Diperoleh",
     "price": "Harga",
     "frontAlt": "Bahagian depan poskad dari {{location}}",
     "backAlt": "Bahagian belakang poskad dari {{location}}",
+    "frontTopicAlt": "Bahagian depan poskad tentang {{topic}}",
+    "backTopicAlt": "Bahagian belakang poskad tentang {{topic}}",
     "sections": {
       "details": "Butiran"
     }
@@ -112,8 +118,11 @@
     "frontImageRequired": "Gambar depan diperlukan",
     "backImageRequired": "Gambar belakang diperlukan",
     "locationRequired": "Lokasi diperlukan",
+    "topicRequired": "Topik diperlukan",
     "acquiredDateRequired": "Tarikh diperoleh diperlukan",
     "priceInvalid": "Harga mestilah nombor bukan negatif",
-    "currencyInvalid": "Mata wang mestilah kod tiga huruf yang sah"
+    "currencyInvalid": "Mata wang mestilah kod tiga huruf yang sah",
+    "priceRequired": "Harga diperlukan apabila dibeli",
+    "currencyRequired": "Mata wang diperlukan apabila dibeli"
   }
 }
