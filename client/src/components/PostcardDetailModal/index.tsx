@@ -4,6 +4,8 @@ import { useModuleTranslation } from '@lifeforge/localization'
 import {
   Box,
   Flex,
+  MetadataRow,
+  MetadataSection,
   ModalHeader,
   Text,
   ZoomableImage,
@@ -14,9 +16,6 @@ import { MODULE_NAMESPACE } from '@/constants'
 import { forgeAPI } from '@/manifest'
 import type { Postcard } from '@/types'
 import { formatPostcardPrice } from '@/utils/currency'
-
-import DetailRow from './components/DetailRow'
-import Section from './components/Section'
 
 const PostcardSideTabbedView = createTabbedView({
   tabs: [
@@ -90,9 +89,7 @@ function PostcardDetailModal({
       : {
           icon: 'tabler:tag',
           label: 'topic',
-          children: (
-            <Text align={{ sm: 'right' }}>{postcard.topic}</Text>
-          )
+          children: <Text align={{ sm: 'right' }}>{postcard.topic}</Text>
         },
     {
       icon: 'tabler:calendar',
@@ -182,9 +179,20 @@ function PostcardDetailModal({
         </Box>
       </PostcardSideTabbedView.Root>
       <Box mt="lg" width="100%">
-        <Section title="details">
-          <DetailRow rows={rows} />
-        </Section>
+        <MetadataSection title={t('details.sections.details')}>
+          {rows.map(
+            (row, index) =>
+              row && (
+                <MetadataRow
+                  key={index}
+                  icon={row.icon}
+                  label={t(`details.${row.label}`)}
+                >
+                  {row.children}
+                </MetadataRow>
+              )
+          )}
+        </MetadataSection>
       </Box>
     </Box>
   )
