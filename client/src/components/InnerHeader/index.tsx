@@ -8,7 +8,11 @@ import {
   useModuleSidebarState
 } from '@lifeforge/ui'
 
-import { POSTCARD_MATERIALS, POSTCARD_SIZES } from '@/constants'
+import {
+  ACQUISITION_METHODS,
+  POSTCARD_MATERIALS,
+  POSTCARD_SIZES
+} from '@/constants'
 import { usePostcardFilter } from '@/hooks/usePostcardFilter'
 
 function InnerHeader({ totalItemsCount }: { totalItemsCount: number }) {
@@ -17,7 +21,10 @@ function InnerHeader({ totalItemsCount }: { totalItemsCount: number }) {
   const { filter, updateFilter, setSearchQuery } = usePostcardFilter()
 
   const isFiltered = Boolean(
-    filter.size || filter.material || filter.q.trim()
+    filter.size ||
+      filter.material ||
+      filter.acquisition_method ||
+      filter.q.trim()
   )
 
   return (
@@ -58,13 +65,26 @@ function InnerHeader({ totalItemsCount }: { totalItemsCount: number }) {
               icon: 'tabler:palette',
               label: t(`materials.${material}`)
             }))
+          },
+          acquisition_method: {
+            data: ACQUISITION_METHODS.map(method => ({
+              id: method,
+              icon: 'tabler:tag',
+              label: t(`acquisitionMethods.${method}`)
+            }))
           }
         }}
         mt="md"
-        values={{ size: filter.size, material: filter.material }}
+        values={{
+          size: filter.size,
+          material: filter.material,
+          acquisition_method: filter.acquisition_method
+        }}
         onChange={{
           size: value => updateFilter('size', value),
-          material: value => updateFilter('material', value)
+          material: value => updateFilter('material', value),
+          acquisition_method: value =>
+            updateFilter('acquisition_method', value)
         }}
       />
       <SearchInput

@@ -38,7 +38,8 @@ function Postcards() {
         page: filter.page.toString(),
         query: filter.q.trim() || undefined,
         size: filter.size || undefined,
-        material: filter.material || undefined
+        material: filter.material || undefined,
+        acquisition_method: filter.acquisition_method || undefined
       })
       .queryOptions()
   )

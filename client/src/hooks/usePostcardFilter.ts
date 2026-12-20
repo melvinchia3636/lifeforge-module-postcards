@@ -5,17 +5,25 @@ import {
   useQueryStates
 } from 'nuqs'
 
-import { POSTCARD_MATERIALS, POSTCARD_SIZES } from '@/constants'
+import {
+  ACQUISITION_METHODS,
+  POSTCARD_MATERIALS,
+  POSTCARD_SIZES
+} from '@/constants'
 
 export function usePostcardFilter() {
   const [filter, setFilter] = useQueryStates({
     page: parseAsInteger.withDefault(1),
     q: parseAsString.withDefault(''),
     size: parseAsStringEnum([...POSTCARD_SIZES]),
-    material: parseAsStringEnum([...POSTCARD_MATERIALS])
+    material: parseAsStringEnum([...POSTCARD_MATERIALS]),
+    acquisition_method: parseAsStringEnum([...ACQUISITION_METHODS])
   })
 
-  const updateFilter = (key: 'size' | 'material', value: string | null) => {
+  const updateFilter = (
+    key: 'size' | 'material' | 'acquisition_method',
+    value: string | null
+  ) => {
     setFilter(prev => ({
       ...prev,
       [key]: value,
@@ -39,7 +47,12 @@ export function usePostcardFilter() {
   }
 
   const clearFilters = () => {
-    setFilter({ size: null, material: null, page: 1 })
+    setFilter({
+      size: null,
+      material: null,
+      acquisition_method: null,
+      page: 1
+    })
   }
 
   return { filter, updateFilter, clearFilters, setPage, setSearchQuery }

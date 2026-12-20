@@ -184,7 +184,8 @@ export const list = forge
         page: z.string().default('1'),
         query: z.string().optional(),
         size: postcardDto.shape.size.optional(),
-        material: postcardDto.shape.material.optional()
+        material: postcardDto.shape.material.optional(),
+        acquisition_method: postcardDto.shape.acquisition_method.optional()
       })
     },
     output: {
@@ -204,13 +205,22 @@ export const list = forge
             paper: z.number(),
             metal: z.number(),
             wood: z.number()
+          }),
+          acquisition_methods: z.object({
+            bought: z.number(),
+            free: z.number(),
+            gifted: z.number()
           })
         })
       })
     }
   })
   .callback(
-    async ({ db, query: { page, query, size, material }, response }) => {
+    async ({
+      db,
+      query: { page, query, size, material, acquisition_method },
+      response
+    }) => {
       const parsedPage = Math.max(1, parseInt(page, 10) || 1)
 
       const PER_PAGE = 20
@@ -225,18 +235,25 @@ export const list = forge
       const counts = {
         total: entries.length,
         sizes: { '5': 0, '6': 0, '7': 0 },
-        materials: { paper: 0, metal: 0, wood: 0 }
+        materials: { paper: 0, metal: 0, wood: 0 },
+        acquisition_methods: { bought: 0, free: 0, gifted: 0 }
       }
 
       for (const entry of entries) {
         counts.sizes[entry.size] += 1
         counts.materials[entry.material] += 1
+
+        if (entry.acquisition_method) {
+          counts.acquisition_methods[entry.acquisition_method] += 1
+        }
       }
 
       const filteredEntries = entries.filter(entry => {
         const matchesFilters =
           (!size || entry.size === size) &&
-          (!material || entry.material === material)
+          (!material || entry.material === material) &&
+          (!acquisition_method ||
+            entry.acquisition_method === acquisition_method)
 
         const matchesQuery =
           normalizedQuery === '' ||

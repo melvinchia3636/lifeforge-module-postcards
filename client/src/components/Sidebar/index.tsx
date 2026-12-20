@@ -6,7 +6,11 @@ import {
   SidebarWrapper
 } from '@lifeforge/ui'
 
-import { POSTCARD_MATERIALS, POSTCARD_SIZES } from '@/constants'
+import {
+  ACQUISITION_METHODS,
+  POSTCARD_MATERIALS,
+  POSTCARD_SIZES
+} from '@/constants'
 import { usePostcardFilter } from '@/hooks/usePostcardFilter'
 import type { PostcardCounts } from '@/types'
 
@@ -17,7 +21,9 @@ function Sidebar({ counts }: { counts?: PostcardCounts }) {
   return (
     <SidebarWrapper>
       <SidebarItem
-        active={!filter.size && !filter.material}
+        active={
+          !filter.size && !filter.material && !filter.acquisition_method
+        }
         icon="tabler:mail"
         label={t('sidebar.all')}
         namespace={false}
@@ -55,6 +61,25 @@ function Sidebar({ counts }: { counts?: PostcardCounts }) {
             updateFilter(
               'material',
               filter.material === material ? null : material
+            )
+          }
+        />
+      ))}
+      <SidebarDivider />
+      <SidebarTitle label={t('sidebar.acquisitionMethod')} namespace={false} />
+      {ACQUISITION_METHODS.map(method => (
+        <SidebarItem
+          key={method}
+          active={filter.acquisition_method === method}
+          icon="tabler:tag"
+          label={t(`acquisitionMethods.${method}`)}
+          namespace={false}
+          number={counts?.acquisition_methods[method] ?? 0}
+          onCancelButtonClick={() => updateFilter('acquisition_method', null)}
+          onClick={() =>
+            updateFilter(
+              'acquisition_method',
+              filter.acquisition_method === method ? null : method
             )
           }
         />
