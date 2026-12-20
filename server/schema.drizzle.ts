@@ -1,6 +1,7 @@
 import { type RelationsBuilder } from 'drizzle-orm'
 import {
   date,
+  doublePrecision,
   jsonb,
   pgEnum,
   timestamp,
@@ -37,10 +38,25 @@ export const postcards = pgTable('entries', {
   material: postcardMaterialEnum('material').notNull(),
   location: jsonb('location').$type<PostcardLocation>().notNull(),
   acquired_date: date('acquired_date').notNull(),
+  price: doublePrecision('price'),
+  currency: varchar('currency', { length: 3 }),
   created: timestamp('created', { mode: 'date' }).defaultNow().notNull(),
   updated: timestamp('updated', { mode: 'date' }).defaultNow().notNull()
 })
 
-export const tables = { entries: postcards }
+export const postcardSettings = pgTable('settings', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  ingest_token_hash: varchar('ingest_token_hash', { length: 64 })
+    .notNull()
+    .default(''),
+  ingest_token_last4: varchar('ingest_token_last4', { length: 8 })
+    .notNull()
+    .default(''),
+  ingest_token_created: timestamp('ingest_token_created', { mode: 'date' }),
+  created: timestamp('created', { mode: 'date' }).defaultNow().notNull(),
+  updated: timestamp('updated', { mode: 'date' }).defaultNow().notNull()
+})
+
+export const tables = { entries: postcards, settings: postcardSettings }
 
 export const relations = (_r: RelationsBuilder<typeof tables>) => ({})

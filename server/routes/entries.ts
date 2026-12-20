@@ -2,13 +2,15 @@ import { desc, eq } from 'drizzle-orm'
 import { createSelectSchema } from 'drizzle-orm/zod'
 import z from 'zod'
 
-import type { StagedFile } from '@lifeforge/file-storage'
+import type { FileStorage, StagedFile } from '@lifeforge/file-storage'
 import { LocationSchema } from '@lifeforge/server-utils'
 
 import forge from '../forge'
 import { postcards } from '../schema.drizzle'
+import { isValidCurrencyCode, normalizeCurrencyCode } from '../utils/currency'
+import { tokenMatches } from '../utils/token'
 
-const THUMBNAIL_SIZE = '600x0'
+const THUMBNAIL_SIZE = '400x0'
 
 const postcardLocationSchema = LocationSchema.extend({
   name: z.string().trim().min(1)
@@ -27,13 +29,63 @@ const postcardInputDto = postcardDto
     location: true
   })
   .extend({
-    acquired_date: z.iso.date()
+    acquired_date: z.iso.date(),
+    price: z.number().nonnegative('Price must be non-negative').nullable(),
+    currency: z
+      .string()
+      .refine(isValidCurrencyCode, 'Invalid currency code')
+      .nullable()
   })
+
+const ingestInputDto = z.object({
+  token: z.string().min(1),
+  size: postcardInputDto.shape.size,
+  material: postcardInputDto.shape.material,
+  location: z.union([postcardLocationSchema, z.string()]),
+  acquired_date: postcardInputDto.shape.acquired_date,
+  price: z.union([z.number(), z.string()]).nullable().optional(),
+  currency: z
+    .string()
+    .refine(
+      value => value.trim() === '' || isValidCurrencyCode(value),
+      'Invalid currency code'
+    )
+    .nullable()
+    .optional()
+})
 
 type ImageMedia = StagedFile | string | undefined
 
 function isImageMedia(value: ImageMedia): value is StagedFile {
   return typeof value === 'object'
+}
+
+function parseIngestLocation(
+  value: string | z.infer<typeof postcardLocationSchema>
+) {
+  if (typeof value !== 'string') {
+    return value
+  }
+
+  try {
+    const parsed = postcardLocationSchema.safeParse(JSON.parse(value))
+
+    return parsed.success ? parsed.data : null
+  } catch {
+    return null
+  }
+}
+
+function parseIngestPrice(
+  value: string | number | null | undefined
+): number | null | undefined {
+  if (value === undefined || value === null || value === '') {
+    return null
+  }
+
+  const parsed = typeof value === 'number' ? value : Number(value)
+
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
 }
 
 function validateImageMedia(value: ImageMedia, label: string): string | null {
@@ -56,21 +108,142 @@ function validateImageMedia(value: ImageMedia, label: string): string | null {
   return null
 }
 
+type StoreImagesResult =
+  | { ok: true; frontKey: string; backKey: string }
+  | { ok: false; message: string }
+
+async function storePostcardImages(
+  storage: FileStorage,
+  frontImage: ImageMedia,
+  backImage: ImageMedia
+): Promise<StoreImagesResult> {
+  if (!isImageMedia(frontImage) || !isImageMedia(backImage)) {
+    return { ok: false, message: 'Both front and back images are required' }
+  }
+
+  if (
+    !frontImage.mimeType.startsWith('image/') ||
+    !backImage.mimeType.startsWith('image/')
+  ) {
+    return { ok: false, message: 'Both images must be image files' }
+  }
+
+  const frontRef = await storage.save({
+    file: frontImage,
+    thumbs: [THUMBNAIL_SIZE]
+  })
+  const backRef = await storage.save({
+    file: backImage,
+    thumbs: [THUMBNAIL_SIZE]
+  })
+
+  if (!frontRef || !backRef) {
+    if (frontRef) {
+      await storage.delete(frontRef.key)
+    }
+
+    if (backRef) {
+      await storage.delete(backRef.key)
+    }
+
+    return { ok: false, message: 'Failed to save postcard images' }
+  }
+
+  return { ok: true, frontKey: frontRef.key, backKey: backRef.key }
+}
+
 export const list = forge
   .query({
-    description: 'Get all postcards, newest acquisition date first',
+    description:
+      'Get paginated postcards with optional size/material filters, search query, and sidebar counts',
+    input: {
+      query: z.object({
+        page: z.string().default('1'),
+        query: z.string().optional(),
+        size: postcardDto.shape.size.optional(),
+        material: postcardDto.shape.material.optional()
+      })
+    },
     output: {
-      OK: z.array(postcardDto)
+      OK: z.object({
+        items: z.array(postcardDto),
+        page: z.number(),
+        totalPages: z.number(),
+        totalItems: z.number(),
+        counts: z.object({
+          total: z.number(),
+          sizes: z.object({
+            '5': z.number(),
+            '6': z.number(),
+            '7': z.number()
+          }),
+          materials: z.object({
+            paper: z.number(),
+            metal: z.number(),
+            wood: z.number()
+          })
+        })
+      })
     }
   })
-  .callback(async ({ db, response }) => {
-    const entries = await db
-      .select()
-      .from(postcards)
-      .orderBy(desc(postcards.acquired_date), desc(postcards.created))
+  .callback(
+    async ({ db, query: { page, query, size, material }, response }) => {
+      const parsedPage = Math.max(1, parseInt(page, 10) || 1)
 
-    return response.ok(entries)
-  })
+      const PER_PAGE = 20
+
+      const normalizedQuery = query?.trim().toLowerCase() ?? ''
+
+      const entries = await db
+        .select()
+        .from(postcards)
+        .orderBy(desc(postcards.acquired_date), desc(postcards.created))
+
+      const counts = {
+        total: entries.length,
+        sizes: { '5': 0, '6': 0, '7': 0 },
+        materials: { paper: 0, metal: 0, wood: 0 }
+      }
+
+      for (const entry of entries) {
+        counts.sizes[entry.size] += 1
+        counts.materials[entry.material] += 1
+      }
+
+      const filteredEntries = entries.filter(entry => {
+        const matchesFilters =
+          (!size || entry.size === size) &&
+          (!material || entry.material === material)
+
+        const matchesQuery =
+          normalizedQuery === '' ||
+          entry.location.name.toLowerCase().includes(normalizedQuery) ||
+          entry.location.formattedAddress
+            .toLowerCase()
+            .includes(normalizedQuery) ||
+          entry.acquired_date.includes(normalizedQuery)
+
+        return matchesFilters && matchesQuery
+      })
+
+      const totalItems = filteredEntries.length
+      const totalPages = Math.ceil(totalItems / PER_PAGE)
+      const currentPage = totalPages > 0 ? Math.min(parsedPage, totalPages) : 1
+
+      const items = filteredEntries.slice(
+        (currentPage - 1) * PER_PAGE,
+        currentPage * PER_PAGE
+      )
+
+      return response.ok({
+        items,
+        page: currentPage,
+        totalPages,
+        totalItems,
+        counts
+      })
+    }
+  )
 
 export const create = forge
   .mutation({
@@ -94,56 +267,111 @@ export const create = forge
       core: { storage },
       response
     }) => {
-      const frontImage = media.front_image
-      const backImage = media.back_image
+      const savedImages = await storePostcardImages(
+        storage,
+        media.front_image,
+        media.back_image
+      )
 
-      if (!isImageMedia(frontImage) || !isImageMedia(backImage)) {
-        return response.badRequest('Both front and back images are required')
-      }
-
-      if (
-        !frontImage.mimeType.startsWith('image/') ||
-        !backImage.mimeType.startsWith('image/')
-      ) {
-        return response.badRequest('Both images must be image files')
-      }
-
-      const frontRef = await storage.save({
-        file: frontImage,
-        thumbs: [THUMBNAIL_SIZE]
-      })
-      const backRef = await storage.save({
-        file: backImage,
-        thumbs: [THUMBNAIL_SIZE]
-      })
-
-      if (!frontRef || !backRef) {
-        if (frontRef) {
-          await storage.delete(frontRef.key)
-        }
-
-        if (backRef) {
-          await storage.delete(backRef.key)
-        }
-
-        return response.badRequest('Failed to save postcard images')
+      if (!savedImages.ok) {
+        return response.badRequest(savedImages.message)
       }
 
       const [created] = await db
         .insert(postcards)
         .values({
-          front_image: frontRef.key,
-          back_image: backRef.key,
+          front_image: savedImages.frontKey,
+          back_image: savedImages.backKey,
           size: body.size,
           material: body.material,
           location: body.location,
-          acquired_date: body.acquired_date
+          acquired_date: body.acquired_date,
+          price: body.price,
+          currency: normalizeCurrencyCode(body.currency)
         })
         .returning()
 
       if (!created) {
-        await storage.delete(frontRef.key)
-        await storage.delete(backRef.key)
+        await storage.delete(savedImages.frontKey)
+        await storage.delete(savedImages.backKey)
+
+        return response.badRequest('Failed to create postcard')
+      }
+
+      return response.created(created)
+    }
+  )
+
+export const ingest = forge
+  .mutation({
+    description: 'Create a new postcard using an ingest token',
+    noAuth: true,
+    encrypted: false,
+    rateLimit: false,
+    input: {
+      body: ingestInputDto
+    },
+    media: {
+      front_image: { optional: false },
+      back_image: { optional: false }
+    },
+    output: {
+      CREATED: postcardDto
+    }
+  })
+  .callback(
+    async ({
+      db,
+      body,
+      media,
+      core: { storage },
+      response
+    }) => {
+      const settings = await db.query.settings.findFirst()
+
+      if (!settings || !tokenMatches(body.token, settings.ingest_token_hash)) {
+        return response.unauthorized()
+      }
+
+      const location = parseIngestLocation(body.location)
+
+      if (!location) {
+        return response.badRequest('Invalid location')
+      }
+
+      const price = parseIngestPrice(body.price)
+
+      if (price === undefined) {
+        return response.badRequest('Invalid price')
+      }
+
+      const savedImages = await storePostcardImages(
+        storage,
+        media.front_image,
+        media.back_image
+      )
+
+      if (!savedImages.ok) {
+        return response.badRequest(savedImages.message)
+      }
+
+      const [created] = await db
+        .insert(postcards)
+        .values({
+          front_image: savedImages.frontKey,
+          back_image: savedImages.backKey,
+          size: body.size,
+          material: body.material,
+          location,
+          acquired_date: body.acquired_date,
+          price,
+          currency: normalizeCurrencyCode(body.currency)
+        })
+        .returning()
+
+      if (!created) {
+        await storage.delete(savedImages.frontKey)
+        await storage.delete(savedImages.backKey)
 
         return response.badRequest('Failed to create postcard')
       }
@@ -239,6 +467,8 @@ export const update = forge
           material: body.material,
           location: body.location,
           acquired_date: body.acquired_date,
+          price: body.price,
+          currency: normalizeCurrencyCode(body.currency),
           updated: new Date()
         })
         .where(eq(postcards.id, id))
