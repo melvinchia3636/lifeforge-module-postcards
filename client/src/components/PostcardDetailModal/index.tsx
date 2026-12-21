@@ -183,14 +183,16 @@ function PostcardDetailModal({
             <SectionHeader mb="sm" title={t(`sides.${side.id}`)} />
             <ZoomableImage
               shadow
-              alt={side.alt}
               aspectRatio={aspectRatio}
               bg={{ base: 'bg-200', dark: 'bg-800' }}
-              fit="contain"
               maxHeight="32em"
               r="lg"
-              src={forgeAPI.getMedia({ key: side.image })}
               width="100%"
+              imageProps={{
+                alt: side.alt,
+                fit: 'contain',
+                src: forgeAPI.getMedia({ key: side.image })
+              }}
             />
           </Box>
         ))}
