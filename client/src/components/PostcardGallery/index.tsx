@@ -52,7 +52,7 @@ function PostcardGallery({ postcards }: { postcards: Postcard[] }) {
               alt={alt ?? ''}
               bg={{ base: 'bg-200', dark: 'bg-800' }}
               className={className}
-              fallback="tabler:photo"
+              fallbackIcon="tabler:photo"
               fit="contain"
               height="100%"
               r="md"
