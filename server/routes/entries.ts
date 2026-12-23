@@ -462,7 +462,6 @@ export const ingest = forge
   .mutation({
     description: 'Create a new postcard using an ingest token',
     noAuth: true,
-    encrypted: false,
     rateLimit: false,
     input: {
       body: ingestInputDto
