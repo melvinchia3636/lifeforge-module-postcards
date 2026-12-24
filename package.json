@@ -9,6 +9,7 @@
   "type": "module",
   "author": "Melvin Chia <melvinchia623600@gmail.com>",
   "description": "A gallery of the postcards you've collected.",
+  "license": "MIT",
   "scripts": {
     "typecheck": "pnpm run typecheck:client && pnpm run typecheck:server",
     "typecheck:client": "cd client && tsc",
